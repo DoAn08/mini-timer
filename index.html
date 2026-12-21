@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minimalist Countdown</title>
+
+  <!-- Google Fonts: Xanh Mono (subsetted to rendered glyphs + non-blocking load) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Xanh+Mono&text=0123456789%3A%2B-hms&display=swap" />
+  <link id="fontStylesheet" href="https://fonts.googleapis.com/css2?family=Xanh+Mono&text=0123456789%3A%2B-hms&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript>
+    <link href="https://fonts.googleapis.com/css2?family=Xanh+Mono&text=0123456789%3A%2B-hms&display=swap" rel="stylesheet" />
+    <style>#page-veil { display: none; }</style>
+  </noscript>
+
+  <!-- Pre-paint theme bootstrap to eliminate FOUC and initial repaint -->
+  <script>
+    (function () {
+      var raw = null;
+      try {
+        var m = document.cookie.match(/(?:^|;\s*)countdown_theme=([^;]+)/);
+        if (m) raw = decodeURIComponent(m[1]);
+      } catch (e) {}
+      if (!raw) {
+        try { raw = localStorage.getItem('countdown_theme'); } catch (e) {}
+      }
+      if (!raw) return;
+      try {
+        var p = JSON.parse(raw);
+        var hex = /^#[0-9a-fA-F]{6}$/;
+        var s = document.documentElement.style;
+        var t = {};
+        if (hex.test(p.primary)) { t.primary = p.primary; s.setProperty('--primary', p.primary); }
+        if (hex.test(p.secondary)) { t.secondary = p.secondary; s.setProperty('--secondary', p.secondary); }
+        if (hex.test(p.background)) { t.background = p.background; s.setProperty('--bg', p.background); }
+        window.__countdownTheme = t;
+      } catch (e) {}
+    })();
+  </script>
+
+  <style>
+    /* ==========================================================================
+       Design Tokens & Theme Custom Properties
+       ========================================================================== */
+    :root {
+      --primary: #e2b714;
+      --secondary: #646669;
+      --bg: #323437;
+
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --transition-ui: 0.42s var(--ease-out);
+      --transition-color: 0.25s ease;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--primary);
+      font-family: 'Xanh Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      transition: background-color var(--transition-color), color var(--transition-color);
+    }
+
+    /* ==========================================================================
+       Full-Viewport Stage & View Cross-Fade
+       ========================================================================== */
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .view {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      contain: layout style;
+      will-change: opacity, transform;
+      transition: opacity var(--transition-ui), transform var(--transition-ui);
+    }
+
+    .view.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.97);
+    }
+
+    /* ==========================================================================
+       Main Timer Layout (Top Selector, Center Clock Row, Bottom Cog Icon)
+       ========================================================================== */
+    .timer-stack {
+      display: grid;
+      grid-template-rows: 1fr auto 1fr;
+      align-items: center;
+      justify-items: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Top Increment Selector: 00 h 00 m 00 s */
+    .increment-bar {
+      align-self: end;
+      margin-bottom: clamp(1.25rem, 3.5vh, 2.75rem);
+      display: inline-flex;
+      align-items: baseline;
+      gap: clamp(0.28rem, 0.8vw, 0.55rem);
+      color: var(--secondary);
+      font-size: clamp(0.95rem, 1.8vw, 1.25rem);
+      letter-spacing: 0.04em;
+      will-change: opacity, transform;
+      transition: opacity var(--transition-ui), transform var(--transition-ui), color var(--transition-color);
+    }
+
+    .inc-group {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.22rem;
+    }
+
+    .inc-input {
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid transparent;
+      outline: none;
+      color: var(--secondary);
+      font-family: inherit;
+      font-size: inherit;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      width: 2.25ch;
+      padding: 0.1rem 0;
+      caret-color: var(--primary);
+      transition: color var(--transition-color), border-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .inc-input::placeholder {
+      color: var(--secondary);
+      opacity: 0.5;
+    }
+
+    .inc-input:hover,
+    .inc-input:focus {
+      border-bottom-color: var(--secondary);
+      opacity: 1;
+    }
+
+    .inc-unit {
+      opacity: 0.72;
+      pointer-events: none;
+      font-size: 0.9em;
+    }
+
+    /* Center Clock & Side -/+ Controls Row */
+    .clock-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(0.75rem, 4.5vw, 4.5rem);
+      width: 100%;
+    }
+
+    .adjust-btn {
+      background: transparent;
+      border: none;
+      color: var(--primary);
+      font-family: inherit;
+      font-size: clamp(2.1rem, 5.5vw, 4rem);
+      line-height: 1;
+      cursor: pointer;
+      padding: 0.5rem 0.85rem;
+      border-radius: 12px;
+      opacity: 0.82;
+      touch-action: manipulation;
+      will-change: opacity, transform;
+      transition:
+        opacity var(--transition-ui),
+        transform 0.2s var(--ease-out),
+        color var(--transition-color);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .adjust-btn:hover {
+      opacity: 1;
+      transform: scale(1.12);
+    }
+
+    .adjust-btn:active {
+      transform: scale(0.92);
+    }
+
+    .clock-display {
+      background: transparent;
+      border: none;
+      color: var(--primary);
+      font-family: 'Xanh Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: clamp(3.8rem, 15.5vw, 12.5rem);
+      line-height: 1;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      padding: 0.2rem 0.5rem;
+      border-radius: 16px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      touch-action: manipulation;
+      transform: scale(1);
+      will-change: transform;
+      transition:
+        transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        color var(--transition-color),
+        opacity 0.25s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .clock-display.long-format {
+      font-size: clamp(2.4rem, 10.2vw, 8.75rem);
+    }
+
+    .clock-display:hover {
+      opacity: 0.92;
+    }
+
+    .is-running .clock-display:hover {
+      opacity: 1;
+    }
+
+    .clock-colon {
+      display: inline-block;
+    }
+
+    /* Running (Clock-Only) State */
+    .is-running .increment-bar,
+    .is-running .adjust-btn,
+    .is-running .bottom-action {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(6px);
+    }
+
+    .is-running .bottom-action {
+      transform: translateY(-6px);
+    }
+
+    .is-running .adjust-btn {
+      transform: scale(0.88);
+    }
+
+    .is-running .clock-display {
+    transition:
+          transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      transform: scale(1.5);
+    }
+
+    .is-running .clock-display.long-format {
+    transition:
+            transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      transform: scale(1.37);
+    }
+
+    /* Full-Screen Transparent Overlay Active ONLY While Running */
+    #pause-overlay {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      z-index: 50;
+      background: transparent;
+      touch-action: manipulation;
+      pointer-events: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #pause-overlay.active {
+      cursor: pointer;
+      pointer-events: auto;
+    }
+
+    /* Bottom Action Slot (Cog in Main View, X in Settings View) */
+    .bottom-action {
+      align-self: start;
+      margin-top: clamp(1.5rem, 4vh, 3rem);
+      will-change: opacity, transform;
+      transition: opacity var(--transition-ui), transform var(--transition-ui);
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: none;
+      color: var(--secondary);
+      cursor: pointer;
+      padding: 0.75rem;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.78;
+      touch-action: manipulation;
+      transition:
+        opacity 0.22s ease,
+        transform 0.3s var(--ease-out),
+        color var(--transition-color);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .icon-btn:hover {
+      opacity: 1;
+      transform: rotate(28deg) scale(1.08);
+    }
+
+    .icon-btn.close-btn:hover {
+      transform: rotate(90deg) scale(1.08);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    .icon-btn svg {
+      width: clamp(1.15rem, 2.2vw, 1.45rem);
+      height: clamp(1.15rem, 2.2vw, 1.45rem);
+      display: block;
+    }
+
+    /* ==========================================================================
+       Color Customization View (3 Minimalist SVG Circles + Bottom X)
+       ========================================================================== */
+    .settings-stack {
+      display: grid;
+      grid-template-rows: 1fr auto 1fr;
+      align-items: center;
+      justify-items: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    .circles-row {
+      grid-row: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(24px, 5vw, 48px);
+    }
+
+    .color-circle-label {
+      position: relative;
+      display: block;
+      width: clamp(64px, 11vw, 96px);
+      height: clamp(64px, 11vw, 96px);
+      border-radius: 50%;
+      cursor: pointer;
+      touch-action: manipulation;
+      contain: layout style;
+      transition: transform 0.24s var(--ease-out);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .color-circle-label:hover {
+      transform: scale(1.07);
+    }
+
+    .color-circle-label:active {
+      transform: scale(0.95);
+    }
+
+    .color-circle-label::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      pointer-events: none;
+      box-shadow: var(--stroke-shadow, none);
+    }
+
+    @keyframes strokeCreepIn {
+      from {
+        box-shadow: inset 0 0 0 0mm var(--stroke-color, transparent);
+      }
+      to {
+        box-shadow: inset 0 0 0 1mm var(--stroke-color, transparent);
+      }
+    }
+
+    @keyframes strokeCreepOut {
+      from {
+        box-shadow: inset 0 0 0 1mm var(--stroke-color, transparent);
+      }
+      to {
+        box-shadow: inset 0 0 0 0mm var(--stroke-color, transparent);
+      }
+    }
+
+    .color-circle-label.stroke-animate-in::after {
+      animation: strokeCreepIn 400ms var(--ease-out) both;
+    }
+
+    .color-circle-label.stroke-animate-out::after {
+      animation: strokeCreepOut 400ms var(--ease-out) both;
+    }
+
+    .circle-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .circle-svg circle {
+      transition: fill var(--transition-color);
+    }
+
+    #svgPrimary { fill: var(--primary); }
+    #svgSecondary { fill: var(--secondary); }
+    #svgBackground { fill: var(--bg); }
+
+    /* Native color input neatly overlaid inside each circle */
+    .color-input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      border: none;
+      padding: 0;
+    }
+
+    .settings-stack .bottom-action {
+      grid-row: 3;
+    }
+
+    /* Accessibility focus rings */
+    button:focus-visible,
+    .color-circle-label:focus-within {
+      outline: 2px solid var(--primary);
+      outline-offset: 6px;
+    }
+
+    /* Full-Viewport Black Fade-In Veil on Reload */
+    #page-veil {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background-color: #000;
+      opacity: 1;
+      will-change: opacity;
+      transition: opacity 0.55s var(--ease-out);
+    }
+
+    #page-veil.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="page-veil" aria-hidden="true"></div>
+  <main class="stage">
+    <!-- ====================================================================
+         MAIN TIMER VIEW (Idle / Paused / Running)
+         ==================================================================== -->
+    <section id="mainView" class="view" aria-label="Countdown Timer">
+      <div class="timer-stack">
+        <!-- Top Increment Selector: 00 h 00 m 00 s -->
+        <div class="increment-bar" aria-label="Time increment selector">
+          <div class="inc-group">
+            <input
+              id="incHours"
+              class="inc-input"
+              type="text"
+              inputmode="numeric"
+              maxlength="2"
+              value="00"
+              placeholder="00"
+              aria-label="Increment hours"
+            />
+            <span class="inc-unit">h</span>
+          </div>
+
+          <div class="inc-group">
+            <input
+              id="incMinutes"
+              class="inc-input"
+              type="text"
+              inputmode="numeric"
+              maxlength="2"
+              value="01"
+              placeholder="00"
+              aria-label="Increment minutes"
+            />
+            <span class="inc-unit">m</span>
+          </div>
+
+          <div class="inc-group">
+            <input
+              id="incSeconds"
+              class="inc-input"
+              type="text"
+              inputmode="numeric"
+              maxlength="2"
+              value="00"
+              placeholder="00"
+              aria-label="Increment seconds"
+            />
+            <span class="inc-unit">s</span>
+          </div>
+        </div>
+
+        <!-- Center Clock & Side -/+ Buttons -->
+        <div class="clock-row">
+          <button
+            id="decreaseBtn"
+            class="adjust-btn"
+            type="button"
+            aria-label="Decrease countdown time"
+          >-</button>
+
+          <button
+            id="clockBtn"
+            class="clock-display"
+            type="button"
+            aria-label="Start countdown"
+          ><span id="clockHoursGroup" hidden><span id="clockHours">00</span><span class="clock-colon">:</span></span><span id="clockMinutes">05</span><span class="clock-colon">:</span><span id="clockSeconds">00</span></button>
+
+          <button
+            id="increaseBtn"
+            class="adjust-btn"
+            type="button"
+            aria-label="Increase countdown time"
+          >+</button>
+        </div>
+
+        <!-- Bottom Settings Cog Icon -->
+        <div class="bottom-action">
+          <button
+            id="openSettingsBtn"
+            class="icon-btn"
+            type="button"
+            aria-label="Open color customization"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         COLOR CUSTOMIZATION VIEW
+         ==================================================================== -->
+    <section id="settingsView" class="view hidden" aria-label="Color Customization">
+      <div class="settings-stack">
+        <div class="circles-row">
+          <!-- Left-most: Primary Color (Clock + Side Buttons) -->
+          <label
+            class="color-circle-label"
+            aria-label="Primary color (clock and side buttons)"
+          >
+            <svg class="circle-svg" viewBox="0 0 100 100" overflow="visible" aria-hidden="true">
+              <circle id="svgPrimary" cx="50" cy="50" r="50"></circle>
+            </svg>
+            <input id="pickerPrimary" class="color-input" type="color" value="#e2b714" />
+          </label>
+
+          <!-- Middle: Secondary Color (Increment Selector, Cog, X) -->
+          <label
+            class="color-circle-label"
+            aria-label="Secondary color (increment selector and icons)"
+          >
+            <svg class="circle-svg" viewBox="0 0 100 100" overflow="visible" aria-hidden="true">
+              <circle id="svgSecondary" cx="50" cy="50" r="50"></circle>
+            </svg>
+            <input id="pickerSecondary" class="color-input" type="color" value="#646669" />
+          </label>
+
+          <!-- Right-most: Background Color (Entire Web App) -->
+          <label
+            class="color-circle-label"
+            aria-label="Background color"
+          >
+            <svg class="circle-svg" viewBox="0 0 100 100" overflow="visible" aria-hidden="true">
+              <circle id="svgBackground" cx="50" cy="50" r="50"></circle>
+            </svg>
+            <input id="pickerBackground" class="color-input" type="color" value="#323437" />
+          </label>
+        </div>
+
+        <!-- Bottom Close (×) Icon -->
+        <div class="bottom-action">
+          <button
+            id="closeSettingsBtn"
+            class="icon-btn close-btn"
+            type="button"
+            aria-label="Return to countdown timer"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Full-Viewport Transparent Pause Overlay (Active ONLY when running) -->
+  <div id="pause-overlay" aria-label="Click anywhere to pause countdown"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         Constants & Default State
+         ====================================================================== */
+      const COOKIE_NAME = 'countdown_theme';
+      const COOKIE_MAX_AGE = 31536000; // 1 year
+      const MAX_TOTAL_MS = (99 * 3600 + 59 * 60 + 59) * 1000; // 99:59:59
+      const HEX_RE = /^#[0-9a-fA-F]{6}$/;
+      const PAD2 = Array.from({ length: 100 }, (_, i) => (i < 10 ? `0${i}` : `${i}`));
+
+      const DEFAULT_STATE = {
+        primary: '#e2b714',
+        secondary: '#646669',
+        background: '#323437'
+      };
+
+      const state = {
+        primary: DEFAULT_STATE.primary,
+        secondary: DEFAULT_STATE.secondary,
+        background: DEFAULT_STATE.background,
+        remainingMs: 5 * 60 * 1000,
+        incrementMs: 60 * 1000,
+        endTime: null,
+        mode: 'idle',
+        timerId: null,
+        rafId: null,
+        themeRafId: null,
+        bounceAnim: null,
+        shakeAnim: null,
+        lastDisplayedSec: 300,
+        lastHours: 0,
+        lastMinutes: 5,
+        lastSeconds: 0,
+        isLongFormat: false,
+        audioCtx: null
+      };
+
+      /* ======================================================================
+         DOM References
+         ====================================================================== */
+      const rootEl = document.documentElement;
+      const mainView = document.getElementById('mainView');
+      const settingsView = document.getElementById('settingsView');
+      const pauseOverlay = document.getElementById('pause-overlay');
+
+      const incHours = document.getElementById('incHours');
+      const incMinutes = document.getElementById('incMinutes');
+      const incSeconds = document.getElementById('incSeconds');
+
+      const decreaseBtn = document.getElementById('decreaseBtn');
+      const increaseBtn = document.getElementById('increaseBtn');
+      const adjustBtns = [decreaseBtn, increaseBtn];
+      const clockBtn = document.getElementById('clockBtn');
+      const clockHoursGroup = document.getElementById('clockHoursGroup');
+      const clockHoursNode = document.getElementById('clockHours').firstChild;
+      const clockMinutesNode = document.getElementById('clockMinutes').firstChild;
+      const clockSecondsNode = document.getElementById('clockSeconds').firstChild;
+
+      const openSettingsBtn = document.getElementById('openSettingsBtn');
+      const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+
+      const svgPrimary = document.getElementById('svgPrimary');
+      const svgSecondary = document.getElementById('svgSecondary');
+      const svgBackground = document.getElementById('svgBackground');
+
+      const circleMeta = [
+        { labelEl: svgPrimary.closest('.color-circle-label'), hasStroke: false, strokeColor: '' },
+        { labelEl: svgSecondary.closest('.color-circle-label'), hasStroke: false, strokeColor: '' },
+        { labelEl: svgBackground.closest('.color-circle-label'), hasStroke: false, strokeColor: '' }
+      ];
+
+      const pickerPrimary = document.getElementById('pickerPrimary');
+      const pickerSecondary = document.getElementById('pickerSecondary');
+      const pickerBackground = document.getElementById('pickerBackground');
+
+      /* ======================================================================
+         HTTP Cookie Persistence (Debounced, Cached Capability + Fallback)
+         ====================================================================== */
+      let saveTimerId = null;
+      let themeDirty = false;
+      let cookieWritable = null;
+
+      function isValidHex(str) {
+        return typeof str === 'string' && HEX_RE.test(str);
+      }
+
+      function readCookie(name) {
+        try {
+          const prefix = `${name}=`;
+          const parts = document.cookie.split(';');
+          for (let i = 0; i < parts.length; i++) {
+            const c = parts[i].trim();
+            if (c.indexOf(prefix) === 0) {
+              return decodeURIComponent(c.substring(prefix.length));
+            }
+          }
+        } catch (err) {
+          return null;
+        }
+        return null;
+      }
+
+      function flushSaveTheme() {
+        if (saveTimerId !== null) {
+          clearTimeout(saveTimerId);
+          saveTimerId = null;
+        }
+        if (!themeDirty) return;
+        themeDirty = false;
+
+        const payload = JSON.stringify({
+          primary: state.primary,
+          secondary: state.secondary,
+          background: state.background
+        });
+
+        if (cookieWritable !== false) {
+          try {
+            document.cookie = `${COOKIE_NAME}=${encodeURIComponent(payload)}; path=/; max-age=${COOKIE_MAX_AGE}; SameSite=Lax`;
+            if (cookieWritable === null) {
+              cookieWritable = readCookie(COOKIE_NAME) === payload;
+            }
+          } catch (err) {
+            cookieWritable = false;
+          }
+        }
+
+        if (cookieWritable === false) {
+          try {
+            localStorage.setItem(COOKIE_NAME, payload);
+          } catch (err) {
+            // Storage unavailable
+          }
+        }
+      }
+
+      function scheduleSaveTheme() {
+        themeDirty = true;
+        if (saveTimerId !== null) clearTimeout(saveTimerId);
+        saveTimerId = setTimeout(flushSaveTheme, 180);
+      }
+
+      function loadTheme() {
+        const preloaded = window.__countdownTheme;
+        if (preloaded) {
+          if (preloaded.primary) state.primary = preloaded.primary;
+          if (preloaded.secondary) state.secondary = preloaded.secondary;
+          if (preloaded.background) state.background = preloaded.background;
+          delete window.__countdownTheme;
+          return;
+        }
+
+        let raw = readCookie(COOKIE_NAME);
+        if (!raw) {
+          try {
+            raw = localStorage.getItem(COOKIE_NAME);
+          } catch (err) {
+            raw = null;
+          }
+        }
+
+        if (!raw) return;
+
+        try {
+          const parsed = JSON.parse(raw);
+          if (isValidHex(parsed.primary)) state.primary = parsed.primary;
+          if (isValidHex(parsed.secondary)) state.secondary = parsed.secondary;
+          if (isValidHex(parsed.background)) state.background = parsed.background;
+        } catch (err) {
+          // Ignore malformed theme data
+        }
+      }
+
+      /* ======================================================================
+         CIELAB Delta-E (CIE76) & 1mm Inward Stroke
+         ====================================================================== */
+      function srgbToLinear(channel) {
+        const c = channel / 255;
+        return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+      }
+
+      function labF(t) {
+        return t > 0.008856 ? Math.cbrt(t) : (7.787 * t) + (16 / 116);
+      }
+
+      function hexToLab(hex) {
+        const num = parseInt(hex.slice(1), 16);
+        const lr = srgbToLinear((num >> 16) & 255);
+        const lg = srgbToLinear((num >> 8) & 255);
+        const lb = srgbToLinear(num & 255);
+
+        const x = (lr * 0.4124564 + lg * 0.3575761 + lb * 0.1804375) * 100;
+        const y = (lr * 0.2126729 + lg * 0.7151522 + lb * 0.0721750) * 100;
+        const z = (lr * 0.0193339 + lg * 0.1191920 + lb * 0.9503041) * 100;
+
+        const fx = labF(x / 95.047);
+        const fy = labF(y / 100.000);
+        const fz = labF(z / 108.883);
+
+        return [(116 * fy) - 16, 500 * (fx - fy), 200 * (fy - fz)];
+      }
+
+      function deltaESq(lab1, lab2) {
+        const dL = lab1[0] - lab2[0];
+        const da = lab1[1] - lab2[1];
+        const db = lab1[2] - lab2[2];
+        return dL * dL + da * da + db * db;
+      }
+
+      /**
+       * Applies the 3 theme colors to CSS variables and updates each color circle's
+       * 1mm inward stroke only if its color exactly matches --bg.
+       */
+      function applyTheme(animateStroke = false) {
+        rootEl.style.setProperty('--primary', state.primary);
+        rootEl.style.setProperty('--secondary', state.secondary);
+        rootEl.style.setProperty('--bg', state.background);
+
+        if (pickerPrimary.value !== state.primary) pickerPrimary.value = state.primary;
+        if (pickerSecondary.value !== state.secondary) pickerSecondary.value = state.secondary;
+        if (pickerBackground.value !== state.background) pickerBackground.value = state.background;
+
+        const normalizedBg = state.background.toLowerCase();
+        const colors = [state.primary, state.secondary, state.background];
+        let labs = null;
+
+        for (let i = 0; i < 3; i++) {
+          const circle = circleMeta[i];
+          const labelEl = circle.labelEl;
+          if (!labelEl) continue;
+
+          const isMatching = colors[i].toLowerCase() === normalizedBg;
+
+          if (isMatching) {
+            if (!labs) {
+              labs = [hexToLab(colors[0]), hexToLab(colors[1]), hexToLab(colors[2])];
+            }
+
+            // Pick whichever of the OTHER two selected colors has the largest ΔE from --bg
+            const idx0 = i === 0 ? 1 : 0;
+            const idx1 = i === 2 ? 1 : 2;
+            const d0 = deltaESq(labs[idx0], labs[2]);
+            const d1 = deltaESq(labs[idx1], labs[2]);
+            const strokeColor = d0 >= d1 ? colors[idx0] : colors[idx1];
+
+            const wasMatching = circle.hasStroke;
+            circle.hasStroke = true;
+
+            if (circle.strokeColor !== strokeColor || !wasMatching) {
+              circle.strokeColor = strokeColor;
+              labelEl.style.setProperty('--stroke-color', strokeColor);
+              labelEl.style.setProperty('--stroke-shadow', `inset 0 0 0 1mm ${strokeColor}`);
+            }
+
+            if (animateStroke && !wasMatching) {
+              labelEl.classList.remove('stroke-animate-out', 'stroke-animate-in');
+              void labelEl.offsetWidth;
+              labelEl.classList.add('stroke-animate-in');
+            }
+          } else {
+            const wasMatching = circle.hasStroke;
+            circle.hasStroke = false;
+
+            if (wasMatching) {
+              labelEl.classList.remove('stroke-animate-in');
+              labelEl.style.setProperty('--stroke-shadow', 'none');
+              if (animateStroke) {
+                labelEl.classList.remove('stroke-animate-out');
+                void labelEl.offsetWidth;
+                labelEl.classList.add('stroke-animate-out');
+              } else {
+                labelEl.classList.remove('stroke-animate-out');
+              }
+            } else if (!animateStroke) {
+              labelEl.classList.remove('stroke-animate-in', 'stroke-animate-out');
+              labelEl.style.setProperty('--stroke-shadow', 'none');
+            }
+          }
+        }
+      }
+
+      function scheduleThemeRender() {
+        if (state.themeRafId !== null) return;
+        state.themeRafId = requestAnimationFrame(() => {
+          state.themeRafId = null;
+          applyTheme(true);
+        });
+      }
+
+      /* ======================================================================
+         Increment Inputs (00 h 00 m 00 s) with Cached Milliseconds
+         ====================================================================== */
+      function pad2(n) {
+        return n >= 0 && n < 100 ? PAD2[n] : String(n).padStart(2, '0');
+      }
+
+      function syncIncrementMs() {
+        const h = Math.max(0, Math.min(99, parseInt(incHours.value, 10) || 0));
+        const m = Math.max(0, Math.min(99, parseInt(incMinutes.value, 10) || 0));
+        const s = Math.max(0, Math.min(99, parseInt(incSeconds.value, 10) || 0));
+        state.incrementMs = (h * 3600 + m * 60 + s) * 1000;
+      }
+
+      function clampField(inputEl) {
+        const parsed = parseInt(inputEl.value, 10);
+        const clamped = Number.isNaN(parsed) ? 0 : Math.max(0, Math.min(99, parsed));
+        inputEl.value = pad2(clamped);
+        syncIncrementMs();
+        return clamped;
+      }
+
+      [incHours, incMinutes, incSeconds].forEach((input) => {
+        input.addEventListener('focus', () => {
+          input.select();
+        });
+
+        input.addEventListener('input', () => {
+          input.value = input.value.replace(/\D/g, '').slice(0, 2);
+          syncIncrementMs();
+        });
+
+        input.addEventListener('blur', () => {
+          clampField(input);
+        });
+
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            clampField(input);
+            input.blur();
+          }
+        });
+      });
+
+      /* ======================================================================
+         Zero-Parse Persistent-Node Clock Rendering
+         ====================================================================== */
+      function renderClock(force = false) {
+        const totalSeconds = Math.ceil(state.remainingMs / 1000);
+
+        const clamped = Math.max(0, totalSeconds);
+        if (!force && clamped === state.lastDisplayedSec) return;
+        state.lastDisplayedSec = clamped;
+
+        const hours = Math.floor(clamped / 3600);
+        const minutes = Math.floor((clamped % 3600) / 60);
+        const seconds = clamped % 60;
+
+        const isLongFormat = hours > 0;
+        const formatChanged = state.isLongFormat !== isLongFormat;
+        const prevTransition = formatChanged ? clockBtn.style.transition : '';
+        const prevCenters = formatChanged
+          ? adjustBtns.map((btn) => {
+              const rect = btn.getBoundingClientRect();
+              return (rect.left + rect.right) / 2;
+            })
+          : null;
+
+        if (formatChanged) {
+          state.isLongFormat = isLongFormat;
+          clockBtn.style.transition = 'none';
+          clockBtn.classList.toggle('long-format', isLongFormat);
+          clockHoursGroup.hidden = !isLongFormat;
+        }
+
+        if (hours !== state.lastHours) {
+          state.lastHours = hours;
+          clockHoursNode.nodeValue = pad2(hours);
+        }
+        if (minutes !== state.lastMinutes) {
+          state.lastMinutes = minutes;
+          clockMinutesNode.nodeValue = pad2(minutes);
+        }
+        if (seconds !== state.lastSeconds) {
+          state.lastSeconds = seconds;
+          clockSecondsNode.nodeValue = pad2(seconds);
+        }
+
+        if (formatChanged) {
+          void clockBtn.offsetWidth;
+          clockBtn.style.transition = prevTransition;
+
+          for (let i = 0; i < adjustBtns.length; i++) {
+            const btn = adjustBtns[i];
+            if (btn._flipAnim) {
+              btn._flipAnim.cancel();
+              btn._flipAnim = null;
+            }
+            const nextRect = btn.getBoundingClientRect();
+            const nextCenter = (nextRect.left + nextRect.right) / 2;
+            const dx = prevCenters[i] - nextCenter;
+
+            if (Math.abs(dx) > 0.5 && typeof btn.animate === 'function') {
+              const anim = btn.animate(
+                [
+                  { translate: `${dx}px 0` },
+                  { translate: '0 0' }
+                ],
+                {
+                  duration: 420,
+                  easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
+                }
+              );
+              btn._flipAnim = anim;
+              anim.onfinish = () => {
+                if (btn._flipAnim === anim) btn._flipAnim = null;
+              };
+            }
+          }
+        }
+      }
+
+      /* ======================================================================
+         Web Audio API Gentle Completion Chime
+         ====================================================================== */
+      function unlockAudio() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          if (!state.audioCtx) {
+            state.audioCtx = new AudioCtx();
+          }
+          if (state.audioCtx.state === 'suspended') {
+            state.audioCtx.resume().catch(() => {});
+          }
+        } catch (err) {
+          // Ignore if audio is unavailable
+        }
+      }
+
+      function playCompletionChime() {
+        try {
+          const ctx = state.audioCtx;
+          if (!ctx) return;
+          if (ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+          }
+          const now = ctx.currentTime;
+          const notes = [523.25, 659.25, 783.99];
+
+          for (let i = 0; i < notes.length; i++) {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            const start = now + i * 0.14;
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(notes[i], start);
+
+            gain.gain.setValueAtTime(0.0001, start);
+            gain.gain.exponentialRampToValueAtTime(0.11, start + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.72);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc.start(start);
+            osc.stop(start + 0.75);
+          }
+        } catch (err) {
+          // Ignore if Web Audio playback fails
+        }
+      }
+
+      /* ======================================================================
+         Compositor-Driven Clock Feedback Animations
+         ====================================================================== */
+      function cancelClockFeedbackAnimations() {
+        if (state.bounceAnim) {
+          state.bounceAnim.cancel();
+          state.bounceAnim = null;
+        }
+        if (state.shakeAnim) {
+          state.shakeAnim.cancel();
+          state.shakeAnim = null;
+        }
+      }
+
+      function triggerClockBounce() {
+        if (typeof clockBtn.animate !== 'function') return;
+        if (state.bounceAnim) {
+          state.bounceAnim.cancel();
+          state.bounceAnim = null;
+        }
+        const anim = clockBtn.animate(
+          [
+            { transform: 'scale(1)' },
+            { transform: 'scale(1.08)', offset: 0.32 },
+            { transform: 'scale(1)' }
+          ],
+          {
+            duration: 500,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
+          }
+        );
+        state.bounceAnim = anim;
+        anim.onfinish = () => {
+          if (state.bounceAnim === anim) state.bounceAnim = null;
+        };
+      }
+
+      function triggerZeroShake() {
+        if (typeof clockBtn.animate !== 'function') return;
+        if (state.shakeAnim) {
+          state.shakeAnim.cancel();
+          state.shakeAnim = null;
+        }
+        const anim = clockBtn.animate(
+          [
+            { transform: 'translateX(0)' },
+            { transform: 'translateX(-6px)', offset: 0.2 },
+            { transform: 'translateX(6px)', offset: 0.45 },
+            { transform: 'translateX(-4px)', offset: 0.7 },
+            { transform: 'translateX(2px)', offset: 0.88 },
+            { transform: 'translateX(0)' }
+          ],
+          {
+            duration: 340,
+            easing: 'ease-out'
+          }
+        );
+        state.shakeAnim = anim;
+        anim.onfinish = () => {
+          if (state.shakeAnim === anim) state.shakeAnim = null;
+        };
+      }
+
+      /* ======================================================================
+         Countdown Engine (1Hz Drift-Free Second-Boundary Scheduling)
+         ====================================================================== */
+      function clearTimerHandles() {
+        if (state.timerId !== null) {
+          clearTimeout(state.timerId);
+          state.timerId = null;
+        }
+        if (state.rafId !== null) {
+          cancelAnimationFrame(state.rafId);
+          state.rafId = null;
+        }
+      }
+
+      function adjustTime(direction) {
+        if (state.mode === 'running') return;
+        const delta = direction * state.incrementMs;
+        state.remainingMs = Math.max(0, Math.min(MAX_TOTAL_MS, state.remainingMs + delta));
+        if (state.remainingMs === 0) {
+          state.mode = 'idle';
+          clockBtn.setAttribute('aria-label', 'Start countdown');
+        }
+        renderClock(true);
+        triggerClockBounce();
+      }
+
+      function finishTimer() {
+        clearTimerHandles();
+        state.remainingMs = 0;
+        state.endTime = null;
+        state.mode = 'idle';
+        renderClock(true);
+        mainView.classList.remove('is-running');
+        pauseOverlay.classList.remove('active');
+        clockBtn.setAttribute('aria-label', 'Start countdown');
+        playCompletionChime();
+      }
+
+      function scheduleNextTick() {
+        if (state.mode !== 'running' || state.endTime === null) return;
+
+        const remaining = state.endTime - Date.now();
+        if (remaining <= 0) {
+          finishTimer();
+          return;
+        }
+
+        state.remainingMs = remaining;
+        renderClock(false);
+
+        const delay = ((remaining - 1) % 1000) + 2;
+        state.timerId = setTimeout(() => {
+          state.timerId = null;
+          scheduleNextTick();
+        }, delay);
+      }
+
+      function startTimer() {
+        if (state.mode === 'running') return;
+        if (state.remainingMs <= 0) {
+          triggerZeroShake();
+          return;
+        }
+
+        cancelClockFeedbackAnimations();
+        const needsAudioInit = !state.audioCtx;
+        unlockAudio();
+
+        state.mode = 'running';
+        state.endTime = Date.now() + state.remainingMs;
+        clockBtn.setAttribute('aria-label', 'Pause countdown');
+        renderClock(true);
+        scheduleNextTick();
+
+        const enterRunningVisual = () => {
+          if (state.mode !== 'running') return;
+          mainView.classList.add('is-running');
+          pauseOverlay.classList.add('active');
+        };
+
+        // Always start the zoom transition on a clean animation frame after the
+        // click handler (and after AudioContext init on the first start) so it
+        // never inherits a stalled click-frame timestamp or cancelled WAAPI state.
+        let prevTs = null;
+        let frames = 0;
+        const minFrames = needsAudioInit ? 2 : 1;
+        const waitForCleanFrame = (ts) => {
+          state.rafId = null;
+          if (state.mode !== 'running') return;
+          frames += 1;
+          const dt = prevTs === null ? Infinity : ts - prevTs;
+          prevTs = ts;
+          if ((frames >= minFrames && (minFrames === 1 || dt < 50)) || frames >= 6) {
+            enterRunningVisual();
+          } else {
+            state.rafId = requestAnimationFrame(waitForCleanFrame);
+          }
+        };
+        state.rafId = requestAnimationFrame(waitForCleanFrame);
+      }
+
+      function pauseTimer() {
+        if (state.mode !== 'running') return;
+        clearTimerHandles();
+        state.remainingMs = Math.max(0, state.endTime - Date.now());
+        state.endTime = null;
+        state.mode = 'paused';
+        mainView.classList.remove('is-running');
+        pauseOverlay.classList.remove('active');
+        clockBtn.setAttribute('aria-label', 'Resume countdown');
+        renderClock(true);
+      }
+
+      /* ======================================================================
+         Settings View Transitions (Wait for Main Menu Fade-Out)
+         ====================================================================== */
+      let settingsOpenCleanup = null;
+
+      function cancelPendingSettingsOpen() {
+        if (settingsOpenCleanup) {
+          settingsOpenCleanup();
+          settingsOpenCleanup = null;
+        }
+      }
+
+      function openSettings() {
+        if (state.mode === 'running') return;
+        cancelPendingSettingsOpen();
+
+        if (!settingsView.classList.contains('hidden')) return;
+
+        mainView.classList.add('hidden');
+
+        const computed = getComputedStyle(mainView);
+        const opacityNow = parseFloat(computed.opacity);
+        const durationMs = Math.round((parseFloat(computed.transitionDuration) || 0) * 1000);
+
+        const showSettings = () => {
+          cancelPendingSettingsOpen();
+          settingsView.classList.remove('hidden');
+        };
+
+        if (opacityNow === 0 || durationMs <= 0) {
+          showSettings();
+          return;
+        }
+
+        let fallbackId = null;
+        const onTransitionEnd = (e) => {
+          if (e.target === mainView && e.propertyName === 'opacity') {
+            showSettings();
+          }
+        };
+
+        settingsOpenCleanup = () => {
+          mainView.removeEventListener('transitionend', onTransitionEnd);
+          if (fallbackId !== null) {
+            clearTimeout(fallbackId);
+            fallbackId = null;
+          }
+        };
+
+        mainView.addEventListener('transitionend', onTransitionEnd);
+        fallbackId = setTimeout(showSettings, durationMs + 60);
+      }
+
+      function closeSettings() {
+        cancelPendingSettingsOpen();
+        flushSaveTheme();
+        settingsView.classList.add('hidden');
+        mainView.classList.remove('hidden');
+      }
+
+      /* ======================================================================
+         Event Listeners
+         ====================================================================== */
+      decreaseBtn.addEventListener('click', () => adjustTime(-1));
+      increaseBtn.addEventListener('click', () => adjustTime(1));
+
+      clockBtn.addEventListener('click', () => {
+        if (state.mode === 'running') {
+          pauseTimer();
+        } else {
+          startTimer();
+        }
+      });
+
+      pauseOverlay.addEventListener('click', () => {
+        pauseTimer();
+      });
+
+      openSettingsBtn.addEventListener('click', openSettings);
+      closeSettingsBtn.addEventListener('click', closeSettings);
+
+      for (let i = 0; i < circleMeta.length; i++) {
+        const labelEl = circleMeta[i].labelEl;
+        if (!labelEl) continue;
+        labelEl.addEventListener('animationend', (e) => {
+          if (e.animationName === 'strokeCreepIn') {
+            labelEl.classList.remove('stroke-animate-in');
+          } else if (e.animationName === 'strokeCreepOut') {
+            labelEl.classList.remove('stroke-animate-out');
+          }
+        });
+      }
+
+      function bindColorPicker(picker, key) {
+        picker.addEventListener('input', () => {
+          const val = picker.value;
+          if (!isValidHex(val)) return;
+          state[key] = val;
+          scheduleThemeRender();
+          scheduleSaveTheme();
+        });
+
+        picker.addEventListener('change', () => {
+          const val = picker.value;
+          if (!isValidHex(val)) return;
+          state[key] = val;
+          if (state.themeRafId !== null) {
+            cancelAnimationFrame(state.themeRafId);
+            state.themeRafId = null;
+          }
+          applyTheme(true);
+          themeDirty = true;
+          flushSaveTheme();
+        });
+      }
+
+      bindColorPicker(pickerPrimary, 'primary');
+      bindColorPicker(pickerSecondary, 'secondary');
+      bindColorPicker(pickerBackground, 'background');
+
+      document.addEventListener('keydown', (e) => {
+        const isSettingsOpen = !settingsView.classList.contains('hidden');
+        const activeTag = document.activeElement ? document.activeElement.tagName : '';
+
+        if (isSettingsOpen) {
+          if (e.key === 'Escape') {
+            closeSettings();
+          }
+          return;
+        }
+
+        if (activeTag === 'INPUT') {
+          if (e.key === 'Escape') {
+            document.activeElement.blur();
+          }
+          return;
+        }
+
+        if (e.code === 'Space' || e.key === ' ') {
+          e.preventDefault();
+          if (state.mode === 'running') {
+            pauseTimer();
+          } else {
+            startTimer();
+          }
+        } else if (e.key === 'Escape' && state.mode === 'running') {
+          pauseTimer();
+        }
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && state.mode === 'running') {
+          if (state.timerId !== null) {
+            clearTimeout(state.timerId);
+            state.timerId = null;
+          }
+          scheduleNextTick();
+        }
+      });
+
+      window.addEventListener('pagehide', flushSaveTheme);
+
+      /* ======================================================================
+         Initial Black Fade-In Veil (Masks Initial Font Load Swap)
+         ====================================================================== */
+      function revealPage() {
+        const veil = document.getElementById('page-veil');
+        if (!veil) return;
+
+        let revealed = false;
+        const doReveal = () => {
+          if (revealed) return;
+          revealed = true;
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              veil.classList.add('is-hidden');
+              let removed = false;
+              const removeVeil = () => {
+                if (removed) return;
+                removed = true;
+                veil.remove();
+              };
+              veil.addEventListener('transitionend', (e) => {
+                if (e.target === veil && e.propertyName === 'opacity') {
+                  removeVeil();
+                }
+              });
+              setTimeout(removeVeil, 700);
+            });
+          });
+        };
+
+        const fontSheet = document.getElementById('fontStylesheet');
+        const waitForSheet = fontSheet && fontSheet.media !== 'all'
+          ? new Promise((resolve) => {
+              fontSheet.addEventListener('load', resolve, { once: true });
+              fontSheet.addEventListener('error', resolve, { once: true });
+            })
+          : Promise.resolve();
+
+        const waitForFont = waitForSheet.then(() => {
+          if (document.fonts && typeof document.fonts.load === 'function') {
+            return document.fonts.load('400 1em "Xanh Mono"', '0123456789:+-hms').catch(() => {});
+          }
+          return Promise.resolve();
+        });
+
+        Promise.race([
+          waitForFont,
+          new Promise((resolve) => setTimeout(resolve, 800))
+        ]).then(doReveal);
+      }
+
+      /* ======================================================================
+         Bootstrap
+         ====================================================================== */
+      loadTheme();
+      applyTheme(false);
+      syncIncrementMs();
+      renderClock(true);
+      revealPage();
+    })();
+  </script>
+</body>
+</html>
