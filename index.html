@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>0x0404</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Minimalist Countdown</title>
 
   <!-- Google Fonts: Xanh Mono (subsetted to rendered glyphs + non-blocking load) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -72,7 +72,7 @@
       -moz-osx-font-smoothing: grayscale;
       user-select: none;
       -webkit-user-select: none;
-      touch-action: manipulation;
+      touch-action: none;
       transition: background-color var(--transition-color), color var(--transition-color);
     }
 
@@ -227,7 +227,7 @@
       transform: scale(1);
       will-change: transform;
       transition:
-        transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        transform 0.52s cubic-bezier(0.4, 0, 0.2, 1),
         color var(--transition-color),
         opacity 0.25s ease;
       -webkit-tap-highlight-color: transparent;
@@ -267,15 +267,11 @@
     }
 
     .is-running .clock-display {
-    transition:
-          transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      transform: scale(1.5);
+      transform: scale(1.16);
     }
 
     .is-running .clock-display.long-format {
-    transition:
-            transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      transform: scale(1.37);
+      transform: scale(1.12);
     }
 
     /* Full-Screen Transparent Overlay Active ONLY While Running */
@@ -454,6 +450,11 @@
     .color-circle-label:focus-within {
       outline: 2px solid var(--primary);
       outline-offset: 6px;
+    }
+
+    .clock-display:focus,
+    .clock-display:focus-visible {
+      outline: none;
     }
 
     /* Full-Viewport Black Fade-In Veil on Reload */
@@ -1430,6 +1431,15 @@
       });
 
       window.addEventListener('pagehide', flushSaveTheme);
+
+      // Prevent pinch-to-zoom on mobile devices (including iOS Safari)
+      const preventMobileZoom = (e) => e.preventDefault();
+      document.addEventListener('gesturestart', preventMobileZoom, { passive: false });
+      document.addEventListener('gesturechange', preventMobileZoom, { passive: false });
+      document.addEventListener('gestureend', preventMobileZoom, { passive: false });
+      document.addEventListener('touchmove', (e) => {
+        if (e.touches.length > 1) e.preventDefault();
+      }, { passive: false });
 
       /* ======================================================================
          Initial Black Fade-In Veil (Masks Initial Font Load Swap)
