@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nhập môn Việt ngữ - Học tập &amp; Thi thử Trắc nghiệm</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background-color: #ffffff;
+      color: #111111;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, Helvetica, sans-serif;
+      font-size: 15px;
+      line-height: 1.55;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+    header {
+      border-bottom: 2px solid #cccccc;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+    header h1 { margin: 0 0 10px 0; font-size: 22px; }
+    nav { display: flex; flex-wrap: wrap; gap: 8px; }
+    button, select, input[type="text"], input[type="number"] {
+      font-family: inherit;
+      font-size: 14px;
+      padding: 7px 12px;
+      border: 1px solid #cccccc;
+      background-color: #ffffff;
+      color: #111111;
+      border-radius: 2px;
+    }
+    button { cursor: pointer; background-color: #f5f5f5; }
+    button:hover:not(:disabled) { background-color: #eaeaea; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.btn-primary, button.active-tab {
+      background-color: #111111;
+      border-color: #111111;
+      color: #ffffff;
+      font-weight: bold;
+    }
+    button.btn-danger {
+      background-color: #ffffff;
+      border-color: #b00020;
+      color: #b00020;
+    }
+    button.btn-danger:hover:not(:disabled) { background-color: #fdf2f4; }
+    fieldset {
+      border: 1px solid #cccccc;
+      padding: 14px 16px;
+      margin: 0 0 16px 0;
+      background-color: #ffffff;
+    }
+    legend { font-weight: bold; padding: 0 6px; }
+    .box {
+      border: 1px solid #cccccc;
+      background-color: #f4f4f4;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .row-between {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .mt-8 { margin-top: 8px; }
+    .mt-12 { margin-top: 12px; }
+    .mb-8 { margin-bottom: 8px; }
+    .mb-12 { margin-bottom: 12px; }
+    .hidden { display: none !important; }
+    .muted { color: #555555; font-size: 13px; }
+    .text-ok { color: #0a6b2b; font-weight: bold; }
+    .text-err { color: #b00020; font-weight: bold; }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      font-size: 12px;
+      border: 1px solid #cccccc;
+      background-color: #f5f5f5;
+      border-radius: 2px;
+    }
+    .badge-ok { color: #0a6b2b; border-color: #0a6b2b; background-color: #eff8f2; font-weight: bold; }
+    .badge-err { color: #b00020; border-color: #b00020; background-color: #fdf2f4; font-weight: bold; }
+    .option-label {
+      display: block;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+      border: 1px solid #cccccc;
+      cursor: pointer;
+      background-color: #ffffff;
+    }
+    .option-label:hover { background-color: #f5f5f5; }
+    .option-label input[type="radio"] { margin-right: 8px; vertical-align: middle; }
+    .option-ok { border-color: #0a6b2b; background-color: #eff8f2; color: #0a6b2b; font-weight: bold; }
+    .option-err { border-color: #b00020; background-color: #fdf2f4; color: #b00020; font-weight: bold; }
+    .feedback {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border: 1px solid #cccccc;
+      background-color: #f5f5f5;
+    }
+    .feedback.ok { border-color: #0a6b2b; background-color: #eff8f2; color: #0a6b2b; }
+    .feedback.err { border-color: #b00020; background-color: #fdf2f4; color: #b00020; }
+    .notice {
+      padding: 8px 12px;
+      border: 1px solid #111111;
+      background-color: #f5f5f5;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px; }
+    th, td { border: 1px solid #cccccc; padding: 7px 8px; text-align: left; vertical-align: top; }
+    th { background-color: #f5f5f5; font-weight: bold; }
+    .nav-grid { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+    .nav-item {
+      min-width: 36px;
+      padding: 5px 6px;
+      text-align: center;
+      font-size: 13px;
+      border: 1px solid #cccccc;
+      background-color: #ffffff;
+    }
+    .nav-item.answered { background-color: #111111; color: #ffffff; border-color: #111111; }
+    .nav-item.flagged { border: 2px solid #b00020; }
+    .nav-item.current { outline: 2px solid #0a6b2b; font-weight: bold; }
+    hr { border: 0; border-top: 1px solid #cccccc; margin: 14px 0; }
+    kbd { border: 1px solid #cccccc; background-color: #f4f4f4; padding: 1px 5px; font-family: monospace; font-size: 12px; }
+    @media (max-width: 640px) {
+      body { padding: 10px; }
+      header h1 { font-size: 19px; }
+      table { font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Ôn tập Nhập môn Việt ngữ</h1>
+      <nav aria-label="Chế độ chính">
+        <button type="button" data-mode="study" class="mode-btn">Học tập</button>
+        <button type="button" data-mode="exam" class="mode-btn">Thi thử</button>
+        <button type="button" data-mode="bank" class="mode-btn">Ngân hàng</button>
+      </nav>
+    </header>
+
+    <div id="statusNotice" class="notice hidden" role="status"></div>
+
+    <main>
+      <!-- ================================================================ -->
+      <!-- CHẾ ĐỘ 1: HỌC TẬP -->
+      <!-- ================================================================ -->
+      <section id="view-study">
+        <fieldset>
+          <legend>Tùy chọn</legend>
+          <div class="row mb-8">
+            <label for="studyTopicSelect"><strong>Chủ đề:</strong></label>
+            <select id="studyTopicSelect"></select>
+
+            <label style="cursor:pointer;">
+              <input type="checkbox" id="studyOnlyReview" />
+              Chỉ câu cần ôn lại
+            </label>
+          </div>
+          <div class="muted">
+            Phím tắt: <kbd>1</kbd>-<kbd>4</kbd> chọn đáp án, <kbd>←</kbd>/<kbd>→</kbd> chuyển câu
+          </div>
+        </fieldset>
+
+        <div id="studyCardContainer"></div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- CHẾ ĐỘ 2: THI THỬ -->
+      <!-- ================================================================ -->
+      <section id="view-exam" class="hidden">
+        <div id="examSetup">
+          <fieldset>
+            <legend>Tạo đề thi thử</legend>
+            <div class="row mb-12">
+              <label for="examCountSelect"><strong>Số câu:</strong></label>
+              <select id="examCountSelect">
+                <option value="20">20</option>
+                <option value="40" selected>40</option>
+                <option value="60">60</option>
+                <option value="all">Toàn bộ</option>
+              </select>
+
+              <label for="examTopicSelect"><strong>Chủ đề:</strong></label>
+              <select id="examTopicSelect"></select>
+
+              <label for="examMinutesInput"><strong>Thời gian (phút):</strong></label>
+              <input type="number" id="examMinutesInput" min="1" max="240" value="30" style="width: 80px;" />
+            </div>
+            <div class="row mb-12">
+              <label style="cursor:pointer;">
+                <input type="checkbox" id="examShuffleQ" checked />
+                Trộn câu hỏi
+              </label>
+              <label style="cursor:pointer;">
+                <input type="checkbox" id="examShuffleOpts" checked />
+                Trộn đáp án
+              </label>
+            </div>
+            <button type="button" id="btnStartExam" class="btn-primary">Bắt đầu làm bài</button>
+          </fieldset>
+
+          <fieldset id="examHistorySection" class="hidden">
+            <legend>Lịch sử thi gần đây</legend>
+            <div class="row-between mb-8">
+              <span></span>
+              <div>
+                <button type="button" id="btnClearHistoryAsk" class="btn-danger">Xóa lịch sử</button>
+                <span id="clearHistoryConfirmBox" class="row hidden">
+                  <span class="text-err">Xác nhận xóa?</span>
+                  <button type="button" id="btnClearHistoryYes" class="btn-danger">Đồng ý</button>
+                  <button type="button" id="btnClearHistoryNo">Hủy</button>
+                </span>
+              </div>
+            </div>
+            <div id="examHistoryContainer"></div>
+          </fieldset>
+        </div>
+
+        <div id="examRunner" class="hidden">
+          <div class="box row-between">
+            <div>
+              <strong id="examProgressText">Câu 1 / 40</strong>
+            </div>
+            <div class="row">
+              <span>Còn lại: <strong id="examTimer">30:00</strong></span>
+              <button type="button" id="btnSubmitExamAsk" class="btn-primary">Nộp bài</button>
+              <span id="submitExamConfirmBox" class="row hidden">
+                <span>Nộp ngay?</span>
+                <button type="button" id="btnSubmitExamYes" class="btn-primary">Xác nhận</button>
+                <button type="button" id="btnSubmitExamNo">Hủy</button>
+              </span>
+            </div>
+          </div>
+
+          <div id="examQuestionCard"></div>
+
+          <fieldset>
+            <legend>Danh sách câu hỏi</legend>
+            <div id="examNavGrid" class="nav-grid"></div>
+          </fieldset>
+        </div>
+
+        <div id="examResult" class="hidden"></div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- CHẾ ĐỘ 3: NGÂN HÀNG -->
+      <!-- ================================================================ -->
+      <section id="view-bank" class="hidden">
+        <fieldset>
+          <legend>Tìm kiếm &amp; Lọc</legend>
+          <div class="row">
+            <input type="text" id="bankSearchInput" placeholder="Tìm theo từ khóa (có hoặc không dấu)..." style="flex: 1; min-width: 220px;" />
+            <select id="bankTopicSelect"></select>
+            <label style="cursor:pointer;">
+              <input type="checkbox" id="bankShowAnswersCheck" checked />
+              Hiện đáp án
+            </label>
+          </div>
+        </fieldset>
+
+        <div id="bankListContainer"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DANH MỤC 11 CHỦ ĐỀ
+    // =========================================================================
+    const TOPICS = [
+      '1. Lịch sử, nguồn gốc & loại hình tiếng Việt',
+      '2. Ngữ âm tiếng Việt',
+      '3. Từ, cấu tạo từ, cụm từ cố định & lớp từ',
+      '4. Nghĩa của từ & Chuyển nghĩa',
+      '5. Từ đồng âm, đồng nghĩa, trái nghĩa & Chơi chữ',
+      '6. Từ loại tiếng Việt',
+      '7. Đoản ngữ (Danh ngữ & Động ngữ)',
+      '8. Câu & Phân loại câu',
+      '9. Giao tiếp, Chiếu vật & Chỉ xuất',
+      '10. Hành động ngôn ngữ',
+      '11. Lý thuyết hội thoại, Quy tắc Grice & Lập luận'
+    ];
+
+    // =========================================================================
+    // 2. NGÂN HÀNG CÂU HỎI SẠCH (ĐÃ LỌC TRIỆT ĐỂ MỌI TRÙNG LẶP & SỬA LỖI OCR)
+    // =========================================================================
+    const QUESTIONS = [
+      // --- CHỦ ĐỀ 1: LỊCH SỬ, NGUỒN GỐC & LOẠI HÌNH TIẾNG VIỆT (13 câu) ---
+      { id: 'c1_01', topic: TOPICS[0], q: 'Xét về nguồn gốc, tiếng Việt được các nhà nghiên cứu xếp vào:', opts: ['Nhóm Việt - Mường, nhánh Môn - Khmer, họ Hán - Tạng', 'Nhóm Thái - Tày, nhánh Môn - Khmer, họ Nam Á', 'Nhóm Việt - Mường, nhánh Môn - Khmer, họ Nam Á', 'Nhóm Tạng - Miến, nhánh Môn - Khmer, họ Nam Á'], ans: 2, exp: 'Theo quan điểm phổ biến hiện nay, tiếng Việt thuộc nhóm Việt - Mường, nhánh Môn - Khmer, họ Nam Á.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c1_02', topic: TOPICS[0], q: 'Quá trình phát triển của tiếng Việt gồm bao nhiêu giai đoạn?', opts: ['3', '5', '7', '9'], ans: 2, exp: 'Gồm 7 giai đoạn: Môn-Khmer, Tiền Việt-Mường, Việt-Mường cổ, Việt-Mường chung, Việt cổ, Việt trung đại, Việt hiện đại.', src: 'PDF1' },
+      { id: 'c1_03', topic: TOPICS[0], q: 'Trong lịch sử phát triển tiếng Việt, giai đoạn đầu tiên là giai đoạn nào?', opts: ['Giai đoạn Việt - Mường cổ', 'Giai đoạn Tiền Việt - Mường', 'Giai đoạn Môn - Khmer', 'Giai đoạn Việt - Mường chung'], ans: 2, exp: 'Giai đoạn Môn - Khmer là giai đoạn khởi đầu trước khi tách thành Tiền Việt - Mường.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c1_04', topic: TOPICS[0], q: 'Các giai đoạn phát triển của tiếng Việt theo đúng trình tự lịch sử gồm:', opts: ['Môn - Khmer, Việt Mường cổ, Việt Mường chung, tiền Việt Mường, Việt cổ, Việt trung đại, Việt hiện đại', 'Môn - Khmer, Việt Mường cổ, tiền Việt Mường, Việt Mường chung, Việt cổ, Việt trung đại, Việt hiện đại', 'Môn - Khmer, tiền Việt Mường, Việt Mường cổ, Việt Mường chung, Việt cổ, Việt trung đại, Việt hiện đại', 'Môn - Khmer, tiền Việt Mường, Việt Mường cổ, Việt cổ, Việt Mường chung, Việt trung đại, Việt hiện đại'], ans: 2, exp: 'Trình tự chuẩn: Môn-Khmer -> Tiền Việt-Mường -> Việt-Mường cổ -> Việt-Mường chung -> Việt cổ -> Việt trung đại -> Việt hiện đại.', src: 'PDF2' },
+      { id: 'c1_05', topic: TOPICS[0], q: 'Trong lịch sử phát triển của tiếng Việt, giai đoạn Việt cổ được ước định kéo dài từ:', opts: ['Thế kỷ X - XII', 'Thế kỷ XIV - XVI', 'Thế kỷ XVII - XIX', 'Thế kỷ XIX - XX'], ans: 1, exp: 'Giai đoạn tiếng Việt cổ kéo dài khoảng từ thế kỷ XIV đến thế kỷ XVI.', src: 'PDF1' },
+      { id: 'c1_06', topic: TOPICS[0], q: 'Xét về mặt loại hình, các nhà nghiên cứu chia ngôn ngữ trên thế giới thành mấy loại hình chính?', opts: ['5', '6', '4', '3'], ans: 2, exp: 'Gồm 4 loại hình: đơn lập, chắp dính, hòa kết (biến hình) và đa tổng hợp.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c1_07', topic: TOPICS[0], q: '"Từ không biến đổi hình thái, các quan hệ ngữ pháp và ý nghĩa ngữ pháp được biểu thị chủ yếu bằng hư từ và trật tự từ" là đặc điểm của loại hình ngôn ngữ nào (tiêu biểu là tiếng Việt)?', opts: ['Hòa kết', 'Chắp dính', 'Đơn lập', 'Đa tổng hợp'], ans: 2, exp: 'Tiếng Việt là ngôn ngữ đơn lập điển hình.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c1_08', topic: TOPICS[0], q: 'Đâu là ví dụ về việc thay đổi trật tự từ làm thay đổi ý nghĩa về thời/tình thái trong tiếng Việt?', opts: ['Tôi đã ăn -> Tôi ăn đã', 'Mèo đuổi chuột -> Chuột đuổi mèo', 'Hoa nở rồi -> Nở hoa rồi', 'Đã qua hè -> Hè đã qua'], ans: 0, exp: '"Tôi đã ăn" (quá khứ) khác với "Tôi ăn đã" (hãy ăn trước đã).', src: 'PDF1' },
+      { id: 'c1_09', topic: TOPICS[0], q: 'Dòng nào sau đây gồm toàn các phương thức ngữ pháp có trong tiếng Việt?', opts: ['PT phụ tố, PT thay căn, PT trọng âm', 'PT biến tố bên trong, PT hư từ, PT lặp', 'PT trật tự từ, PT lặp, PT thay căn', 'PT lặp, PT hư từ, PT trật tự từ'], ans: 3, exp: 'Tiếng Việt không biến hình nên dùng hư từ, trật tự từ, lặp (láy), ngữ điệu.', src: 'PDF2' },
+      { id: 'c1_10', topic: TOPICS[0], q: 'Trong Đề cương văn hóa Việt Nam, Đảng Cộng sản Việt Nam đã đề cập đến 3 nguyên tắc nào để xây dựng văn hóa và bảo vệ sự trong sáng của tiếng Việt?', opts: ['Dân tộc, khoa học, văn hóa', 'Dân tộc, văn hóa, đại chúng', 'Dân tộc, khoa học, đại chúng', 'Văn hóa, đại chúng, khoa học'], ans: 2, exp: 'Ba nguyên tắc cốt lõi là Dân tộc hóa, Khoa học hóa và Đại chúng hóa.', src: 'PDF1' },
+      { id: 'c1_11', topic: TOPICS[0], q: 'Chữ Quốc ngữ thuộc nhóm loại hình chữ viết nào?', opts: ['Chữ tượng hình', 'Chữ ghi âm tiết', 'Chữ ghi âm tố', 'Chữ tổng hợp'], ans: 2, exp: 'Chữ Quốc ngữ dùng hệ chữ cái Latinh để ghi âm tố (âm vị).', src: 'Gộp PDF1+PDF2' },
+      { id: 'c1_12', topic: TOPICS[0], q: 'Loại chữ viết nào do người Việt sáng tạo ra trên cơ sở chữ Hán?', opts: ['Chữ Hán', 'Chữ Quốc ngữ', 'Chữ Nôm', 'Chữ La tinh'], ans: 2, exp: 'Chữ Nôm là hệ chữ viết cổ do người Việt sáng tạo để ghi tiếng Việt.', src: 'PDF2' },
+      { id: 'c1_13', topic: TOPICS[0], q: 'Mối quan hệ giữa tư duy và ngôn ngữ của con người là:', opts: ['Không có liên quan', 'Có tính quy ước', 'Có tính võ đoán', 'Thống nhất nhưng không đồng nhất'], ans: 3, exp: 'Ngôn ngữ là vỏ vật chất của tư duy; chúng thống nhất nhưng không đồng nhất.', src: 'PDF2' },
+
+      // --- CHỦ ĐỀ 2: NGỮ ÂM TIẾNG VIỆT (20 câu) ---
+      { id: 'c2_01', topic: TOPICS[1], q: 'Các cơ quan nào dưới đây là cơ quan phát âm chủ động?', opts: ['Lưỡi, môi, ngạc mềm', 'Lưỡi, môi, ngạc cứng', 'Răng, lưỡi, môi', 'Răng, lưỡi, ngạc mềm'], ans: 0, exp: 'Lưỡi, môi, ngạc mềm có thể cử động linh hoạt khi phát âm; răng và ngạc cứng là cơ quan thụ động.', src: 'PDF1' },
+      { id: 'c2_02', topic: TOPICS[1], q: 'Ở dạng đầy đủ, cấu trúc âm tiết tiếng Việt bao gồm:', opts: ['5 bậc, 2 thành phần', '5 thành phần, 2 bậc', '3 thành phần, 2 bậc', '5 thành phần, 5 bậc'], ans: 1, exp: 'Gồm 5 thành phần (âm đầu, âm đệm, âm chính, âm cuối, thanh điệu) tổ chức thành 2 bậc.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c2_03', topic: TOPICS[1], q: 'Đơn vị phát âm ngắn nhất có thể phân tách trong chuỗi lời nói là:', opts: ['Âm vị', 'Âm tố', 'Âm tiết', 'Âm thanh'], ans: 2, exp: 'Âm tiết là đơn vị phát âm tự nhiên ngắn nhất trong chuỗi lời nói.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c2_04', topic: TOPICS[1], q: 'Đơn vị ngữ âm nhỏ nhất có chức năng cấu tạo và phân biệt vỏ âm thanh của các đơn vị có nghĩa là:', opts: ['Âm vị', 'Âm tiết', 'Âm điệu', 'Âm thanh'], ans: 0, exp: 'Âm vị có chức năng khu biệt vỏ âm thanh các đơn vị có nghĩa.', src: 'PDF2' },
+      { id: 'c2_05', topic: TOPICS[1], q: '"Âm vị là một đơn vị ... còn âm tố là một đơn vị ...". Hai từ thích hợp điền vào chỗ trống là:', opts: ['ngữ âm, ngữ pháp', 'ngôn điệu, đoạn tính', 'cụ thể, mơ hồ', 'trừu tượng, cụ thể'], ans: 3, exp: 'Âm vị mang tính trừu tượng (tư duy ngôn ngữ), còn âm tố là sự hiện thực hóa cụ thể trong lời nói.', src: 'PDF2' },
+      { id: 'c2_06', topic: TOPICS[1], q: 'Trong các nhóm sau đây, nhóm nào là âm vị siêu đoạn tính?', opts: ['Âm tố, âm tiết', 'Nguyên âm, phụ âm', 'Thanh điệu, trọng âm, ngữ điệu', 'Âm tắc, âm xát, âm vang'], ans: 2, exp: 'Thanh điệu, trọng âm, ngữ điệu không tách thành đoạn nối tiếp mà bao trùm lên đơn vị đoạn tính.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c2_07', topic: TOPICS[1], q: 'Âm tiết tiếng Việt có những đặc điểm nào sau đây?', opts: ['Có tính độc lập cao, khả năng biểu hiện ý nghĩa thấp, cấu trúc không chặt chẽ', 'Có thể nối âm, có khả năng chẻ từ, có cấu trúc chặt chẽ', 'Có tính độc lập thấp, khả năng biểu hiện ý nghĩa thấp, cấu trúc chặt chẽ', 'Có tính độc lập cao, có khả năng biểu hiện ý nghĩa, có cấu trúc chặt chẽ'], ans: 3, exp: 'Âm tiết tiếng Việt có 3 đặc điểm: tính độc lập cao, có khả năng biểu hiện ý nghĩa và có cấu trúc chặt chẽ.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c2_08', topic: TOPICS[1], q: 'Đặc điểm nào sau đây KHÔNG phải của âm tiết tiếng Việt?', opts: ['Có một cấu trúc chặt chẽ', 'Hầu hết mang nghĩa', 'Có chức năng khu biệt', 'Có tính độc lập cao'], ans: 2, exp: 'Chức năng khu biệt là đặc trưng của âm vị, không phải của âm tiết.', src: 'PDF2' },
+      { id: 'c2_09', topic: TOPICS[1], q: 'Dựa vào cách kết thúc âm tiết, âm tiết tiếng Việt được chia thành:', opts: ['Mở, nửa mở, khép, nửa khép', 'Mở, nửa mở, xát, vang', 'Vang, tắc, nguyên âm, bán nguyên âm', 'Môi, nửa mở, nửa khép, khép'], ans: 0, exp: '4 loại: mở (zero), nửa mở (bán nguyên âm), nửa khép (phụ âm vang mũi), khép (phụ âm tắc vô thanh).', src: 'Gộp PDF1+PDF2' },
+      { id: 'c2_10', topic: TOPICS[1], q: 'Những âm tiết kết thúc bằng phụ âm vang (m, n, nh, ng) được gọi là:', opts: ['Âm tiết nửa khép', 'Âm tiết khép', 'Âm tiết mở', 'Âm tiết nửa mở'], ans: 0, exp: 'Phụ âm vang mũi tạo thành nhóm âm tiết nửa khép.', src: 'PDF2' },
+      { id: 'c2_11', topic: TOPICS[1], q: 'Các âm tiết "tắc, thắp, đắt, sắc" thuộc nhóm âm tiết nào sau đây?', opts: ['Nhóm âm tiết nửa khép', 'Nhóm âm tiết khép', 'Nhóm âm tiết mở', 'Nhóm âm tiết nửa mở'], ans: 1, exp: 'Kết thúc bằng các phụ âm tắc vô thanh (p, t, ch, c) là âm tiết khép.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c2_12', topic: TOPICS[1], q: 'Những âm tiết nào sau đây đều là âm tiết nửa khép?', opts: ['Nam, nhánh, ngoan, nghiêng', 'Nam, nhắc, nhờ, ngoan', 'Nghiêm, nghiệp, nhanh, nhẹn', 'Nhiều, nhanh, nghiện, nát'], ans: 0, exp: 'Cả 4 âm tiết đều kết thúc bằng phụ âm vang (m, nh, n, ng).', src: 'PDF1' },
+      { id: 'c2_13', topic: TOPICS[1], q: 'Cho câu "Nga đang học", thứ tự các loại âm tiết lần lượt là:', opts: ['Mở, khép, nửa khép', 'Nửa mở, nửa khép và khép', 'Mở, nửa khép và khép', 'Khép, nửa khép và nửa mở'], ans: 2, exp: 'Nga (mở), đang (nửa khép -ng), học (khép -c).', src: 'PDF1' },
+      { id: 'c2_14', topic: TOPICS[1], q: 'Thành phần nào trong âm tiết có chức năng làm trầm hóa âm thanh?', opts: ['Âm đầu', 'Âm đệm', 'Âm chính', 'Âm cuối'], ans: 1, exp: 'Âm đệm /-w-/ (ghi bằng u/o) có chức năng làm trầm hóa âm sắc âm tiết.', src: 'PDF1' },
+      { id: 'c2_15', topic: TOPICS[1], q: 'Các thành phần kết hợp với nhau lỏng lẻo trong âm tiết tiếng Việt (cơ sở của nói lái) là:', opts: ['Âm đầu, âm chính, âm cuối', 'Âm đầu, vần, thanh điệu', 'Âm chính, thanh điệu, âm cuối', 'Vần, âm chính, thanh điệu'], ans: 1, exp: 'Ở bậc 1, âm đầu, phần vần và thanh điệu kết hợp lỏng lẻo nên dễ tách ra khi nói lái.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c2_16', topic: TOPICS[1], q: 'Âm tiết "NGUYỄN" có bao nhiêu âm vị và là những âm vị nào?', opts: ['6: n-g-u-y-ê-n', '6: ng-u-y-ê-n-thanh ngã', '5: ng-u-yê-n-thanh ngã', '4: ng-uyê-n-thanh ngã'], ans: 2, exp: 'Gồm: âm đầu /ŋ/ (ng), âm đệm /-w-/ (u), âm chính /ie/ (yê), âm cuối /-n/, và thanh ngã.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c2_17', topic: TOPICS[1], q: 'Có bao nhiêu nguyên âm làm âm chính trong âm tiết tiếng Việt?', opts: ['5 nguyên âm', '9 nguyên âm', '13 nguyên âm', '16 nguyên âm'], ans: 3, exp: 'Gồm 13 nguyên âm đơn và 3 nguyên âm đôi (iê, ươ, uô).', src: 'PDF2' },
+      { id: 'c2_18', topic: TOPICS[1], q: 'Trong các âm tiết HOA, KHÔNG, THỦY, MÍA, HÀO, PHỦI, âm tiết nào chứa âm đệm?', opts: ['THỦY và PHỦI', 'HOA và THỦY', 'HOA và MÍA', 'KHÔNG và MÍA'], ans: 1, exp: 'HOA (âm đệm o) và THỦY (âm đệm u) có âm đệm /-w-/.', src: 'PDF2' },
+      { id: 'c2_19', topic: TOPICS[1], q: 'Nhận định đúng về hai âm tiết "ĐAU TAY" là:', opts: ['Có phụ âm đầu tắc vô thanh', 'Có nguyên âm đôi làm âm chính', 'Có âm đệm', 'Có bán âm cuối (âm tiết nửa mở)'], ans: 3, exp: 'ĐAU kết thúc bằng bán âm /-w/ (u), TAY kết thúc bằng bán âm /-j/ (y) -> âm tiết nửa mở.', src: 'PDF2' },
+      { id: 'c2_20', topic: TOPICS[1], q: 'Cụm "Kiêu hãnh và định kiến" có mấy âm tiết?', opts: ['2', '3', '4', '5'], ans: 3, exp: 'Gồm 5 tiếng / 5 âm tiết: Kiêu - hãnh - và - định - kiến.', src: 'Gộp PDF1+PDF2' },
+
+      // --- CHỦ ĐỀ 3: TỪ, CẤU TẠO TỪ, CỤM TỪ CỐ ĐỊNH & LỚP TỪ (22 câu) ---
+      { id: 'c3_01', topic: TOPICS[2], q: 'Từ là đơn vị ngôn ngữ có đặc điểm nào sau đây?', opts: ['Đơn vị nhỏ nhất có ý nghĩa', 'Có kết cấu vỏ ngữ âm hoàn chỉnh', 'Được vận dụng độc lập để tạo câu', 'Cả 3 đáp án trên'], ans: 3, exp: 'Từ là đơn vị nhỏ nhất có nghĩa, có kết cấu vỏ ngữ âm hoàn chỉnh và hoạt động độc lập.', src: 'PDF1' },
+      { id: 'c3_02', topic: TOPICS[2], q: 'Đơn vị cơ sở để cấu tạo từ trong tiếng Việt là:', opts: ['Âm vị', 'Hình vị', 'Tiếng', 'Cụm từ'], ans: 2, exp: 'Tiếng (hình tiết) là đơn vị cơ sở trực tiếp cấu tạo từ tiếng Việt.', src: 'PDF2' },
+      { id: 'c3_03', topic: TOPICS[2], q: 'Xét về năng lực ngữ pháp, "tiếng" được chia thành:', opts: ['2 loại chính: tự do và không tự do', '2 loại chính: tự thân mang nghĩa và không mang nghĩa', '4 loại chính', 'Tất cả đều sai'], ans: 0, exp: 'Tiếng tự do có thể đứng độc lập làm từ đơn; tiếng không tự do chỉ dùng để tạo từ phức.', src: 'PDF1' },
+      { id: 'c3_04', topic: TOPICS[2], q: 'Các từ nào sau đây đều là từ ghép đẳng lập?', opts: ['Ăn nói, sầu muộn, nông sản, cà chua', 'Ăn nói, sầu muộn, bếp núc, lo nghĩ', 'Ăn nói, sầu muộn, chó má, tàu bay', 'Ăn nói, cỏ gà, tốt mã, lão hóa'], ans: 1, exp: 'Ăn nói, sầu muộn, bếp núc, lo nghĩ đều có quan hệ bình đẳng giữa các tiếng.', src: 'PDF1' },
+      { id: 'c3_05', topic: TOPICS[2], q: 'Từ láy "thoang thoảng" thuộc lớp từ láy nào?', opts: ['Láy hoàn toàn, đối ở trọng âm', 'Láy hoàn toàn, đối ở thanh điệu', 'Láy hoàn toàn, đối ở phần vần', 'Láy bộ phận, đối ở âm đầu'], ans: 1, exp: 'Lặp lại hoàn toàn âm đầu và vần, chỉ biến đổi thanh điệu (ngang - hỏi).', src: 'PDF1' },
+      { id: 'c3_06', topic: TOPICS[2], q: 'Các từ nào sau đây thuộc lớp từ láy hoàn toàn, đối ở phần vần (âm cuối)?', opts: ['Vằng vặc, thơn thớt, châu chấu', 'Vằng vặc, thơn thớt, hấp háy', 'Vằng vặc, thơn thớt, ngùn ngụt', 'Vằng vặc, thơn thớt, xoắn xuýt'], ans: 2, exp: 'Đối âm cuối vang - tắc: ng/c (vằng vặc), n/t (thơn thớt, ngùn ngụt).', src: 'PDF1' },
+      { id: 'c3_07', topic: TOPICS[2], q: 'Các từ "bồ hóng, bồ câu, axit" thuộc kiểu từ nào?', opts: ['Từ đơn', 'Từ ghép', 'Từ ngoại lai', 'Từ ngẫu hợp'], ans: 3, exp: 'Các tiếng kết hợp ngẫu nhiên, không có quan hệ nghĩa hay láy âm rõ rệt gọi là từ ngẫu hợp.', src: 'PDF2' },
+      { id: 'c3_08', topic: TOPICS[2], q: 'Biến thể của từ trong tiếng Việt được hiểu là:', opts: ['Biến dạng theo nguyên tắc hình thái học như ngôn ngữ biến hình', 'Dạng lâm thời biến động của từ', 'Dạng lời nói của từ', 'Cả B và C đều đúng'], ans: 3, exp: 'Biến thể của từ là dạng lâm thời biến động xuất hiện trong lời nói (ví dụ: sát sàn sạt, vớ va vớ vẩn).', src: 'PDF1' },
+      { id: 'c3_09', topic: TOPICS[2], q: 'Thành tố cấu tạo trực tiếp của cụm từ cố định là:', opts: ['Hình vị', 'Từ', 'Âm tố', 'Âm tiết'], ans: 1, exp: 'Cụm từ cố định được cấu tạo từ các từ kết hợp bền vững.', src: 'PDF1' },
+      { id: 'c3_10', topic: TOPICS[2], q: 'Thành ngữ so sánh gồm những kiểu cấu trúc nào?', opts: ['A ss B', 'A ss B, (A) ss B', '(A) ss B, A ss B, ss B', 'ss B, A ss B'], ans: 2, exp: 'Gồm 3 kiểu: đầy đủ (A ss B), lược A có thể khôi phục ((A) ss B), và chỉ có vế so sánh (ss B).', src: 'PDF1' },
+      { id: 'c3_11', topic: TOPICS[2], q: 'Câu nào dưới đây là thành ngữ miêu tả ẩn dụ một sự kiện?', opts: ['Nuôi ong tay áo', 'Ba đầu sáu tay', 'Một vốn bốn lời', 'Xấu máu đòi ăn của độc'], ans: 0, exp: '"Nuôi ong tay áo" miêu tả ẩn dụ một sự kiện duy nhất.', src: 'PDF1' },
+      { id: 'c3_12', topic: TOPICS[2], q: '"Mẹ tròn con vuông" là cụm từ cố định thuộc nhóm:', opts: ['Quán ngữ', 'Thành ngữ so sánh', 'Thành ngữ miêu tả ẩn dụ hai sự kiện tương đồng', 'Thành ngữ miêu tả ẩn dụ hai sự kiện tương phản'], ans: 2, exp: 'Gồm hai vế song song tương đồng về ý nghĩa.', src: 'PDF2' },
+      { id: 'c3_13', topic: TOPICS[2], q: 'Đáp án nào dưới đây là quán ngữ hay dùng trong phong cách hội thoại?', opts: ['Vấn đề là ở chỗ', 'Của đáng tội', 'Từ đó suy ra', 'Như sau'], ans: 1, exp: '"Của đáng tội" là quán ngữ khẩu ngữ; các đáp án còn lại thuộc phong cách khoa học/hành chính.', src: 'PDF1' },
+      { id: 'c3_14', topic: TOPICS[2], q: 'Trong các cụm sau đây, cụm nào là ngữ cố định định danh?', opts: ['Của đáng tội', 'Mặt trái xoan', 'Mẹ tròn con vuông', 'Con mèo đen'], ans: 1, exp: '"Mặt trái xoan" là ngữ cố định dùng để định danh, gọi tên một kiểu khuôn mặt.', src: 'PDF2' },
+      { id: 'c3_15', topic: TOPICS[2], q: 'Cách phân chia từ thành: thuật ngữ, từ ngữ địa phương, từ nghề nghiệp, từ lóng, lớp từ chung dựa vào tiêu chí nào?', opts: ['Phạm vi sử dụng', 'Phong cách sử dụng', 'Nguồn gốc', 'Tính chất tích cực, tiêu cực'], ans: 0, exp: 'Dựa vào phạm vi sử dụng theo lãnh thổ và xã hội.', src: 'PDF2' },
+      { id: 'c3_16', topic: TOPICS[2], q: 'Những từ "mắc cỡ, má, muỗng, trái thơm" được xếp vào lớp từ nào?', opts: ['Từ ngữ địa phương', 'Từ nghề nghiệp', 'Từ lóng', 'Lớp từ chung'], ans: 0, exp: 'Đây là các từ ngữ địa phương Nam Bộ.', src: 'PDF2' },
+      { id: 'c3_17', topic: TOPICS[2], q: 'Trong các nhóm từ dưới đây, nhóm từ nào là nhóm từ lịch sử?', opts: ['Âu (lo), cốc (biết), phen (so bì)', 'Thượng thư, thám hoa, đăm chiêu', 'Thái thú, thượng thư, thám hoa', 'Thái thú, thượng thư, đối chác'], ans: 2, exp: 'Từ lịch sử chỉ những sự vật, chức danh đã không còn tồn tại trong xã hội hiện đại.', src: 'PDF2' },
+      { id: 'c3_18', topic: TOPICS[2], q: 'Những từ bị đẩy ra khỏi hệ thống từ vựng hiện tại và đã bị các từ khác thay thế gọi là:', opts: ['Từ lịch sử', 'Từ cổ', 'Từ cũ', 'Từ tiêu cực'], ans: 1, exp: 'Từ cổ là từ mà khái niệm vẫn còn nhưng tên gọi cũ bị thay thế (ví dụ: âu -> lo, cốc -> biết).', src: 'PDF2' },
+      { id: 'c3_19', topic: TOPICS[2], q: 'Lớp từ tiêu cực bao gồm:', opts: ['Tiếng lóng, từ mới, từ cổ', 'Tiếng lóng, thuật ngữ, từ cổ', 'Từ lịch sử, từ cổ, từ mới', 'Từ nghề nghiệp, từ lóng, từ mới'], ans: 2, exp: 'Từ tiêu cực gồm từ đã lỗi thời (từ cổ, từ lịch sử) và từ mới chưa phổ biến rộng rãi.', src: 'PDF2' },
+      { id: 'c3_20', topic: TOPICS[2], q: 'Đặc điểm cơ bản của thuật ngữ khoa học là:', opts: ['Tính chính xác, tính đa dạng, tính hình tượng', 'Tính hệ thống, tính hình tượng, tính quốc tế', 'Tính quốc tế, tính chính xác, tính đa nghĩa', 'Tính chính xác, tính hệ thống, tính quốc tế'], ans: 3, exp: 'Thuật ngữ đòi hỏi tính chính xác (đơn nghĩa), tính hệ thống và tính quốc tế.', src: 'PDF2' },
+      { id: 'c3_21', topic: TOPICS[2], q: 'Những kiểu nói "học với chả hành", "mưa miếc gì", "đàn ông đàn ang" thuộc lớp từ nào?', opts: ['Lớp từ thuộc phong cách viết', 'Lớp từ trung hòa về phong cách', 'Lớp từ khẩu ngữ', 'Lớp từ có nghĩa tiêu cực'], ans: 2, exp: 'Mang đậm sắc thái giao tiếp hàng ngày (khẩu ngữ).', src: 'PDF2' },
+      { id: 'c3_22', topic: TOPICS[2], q: 'Từ hoặc câu thành ngữ nào sau đây viết ĐÚNG chuẩn chính tả tiếng Việt?', opts: ['Vô hình chung / Chân nam đá chân xiêu', 'Vô hình trung / Chân đăm đá chân chiêu', 'Vô hình dung / Vắng chủ nhà gà mọc đuôi tôm', 'Vô hình trung / Ăn no học hay'], ans: 1, exp: 'Chuẩn chính tả: "Vô hình trung", "Chân đăm đá chân chiêu", "Ăn vóc học hay", "Vắng chủ nhà gà vọc niêu tôm".', src: 'PDF2' },
+
+      // --- CHỦ ĐỀ 4: NGHĨA CỦA TỪ & CHUYỂN NGHĨA (14 câu) ---
+      { id: 'c4_01', topic: TOPICS[3], q: 'Các thành phần nghĩa của từ bao gồm:', opts: ['Nghĩa biểu vật, nghĩa biểu niệm, nghĩa cấu trúc, nghĩa ngữ dụng', 'Nghĩa biểu vật, nghĩa sơ chỉ, nghĩa biểu niệm, nghĩa cấu trúc', 'Nghĩa biểu vật, nghĩa biểu niệm, nghĩa liên kết, nghĩa biểu thái', 'Nghĩa biểu niệm, nghĩa liên kết, nghĩa ngữ dụng, nghĩa cấu trúc'], ans: 0, exp: '4 thành phần: nghĩa biểu vật, nghĩa biểu niệm, nghĩa cấu trúc và nghĩa ngữ dụng (biểu thái).', src: 'Gộp PDF1+PDF2' },
+      { id: 'c4_02', topic: TOPICS[3], q: '... là sự quy chiếu của từ vào sự vật (hoặc hiện tượng, thuộc tính, hành động...) mà nó làm tên gọi:', opts: ['Nghĩa ngữ dụng', 'Nghĩa cấu trúc', 'Nghĩa biểu vật', 'Nghĩa biểu niệm'], ans: 2, exp: 'Nghĩa biểu vật gắn từ với đối tượng ngoài ngôn ngữ.', src: 'PDF1' },
+      { id: 'c4_03', topic: TOPICS[3], q: '... là sự phản ánh các đặc trưng, thuộc tính được coi là bản chất của sự vật vào trong nhận thức của con người:', opts: ['Nghĩa biểu vật', 'Nghĩa biểu niệm', 'Nghĩa ngữ dụng', 'Nghĩa cấu trúc'], ans: 1, exp: 'Nghĩa biểu niệm là tập hợp các nét nghĩa phản ánh khái niệm bản chất của sự vật.', src: 'PDF1' },
+      { id: 'c4_04', topic: TOPICS[3], q: 'Thành phần nghĩa thể hiện mối liên hệ giữa từ với thái độ chủ quan, cảm xúc của người nói là:', opts: ['Nghĩa cấu trúc', 'Nghĩa ngữ dụng', 'Nghĩa biểu vật', 'Nghĩa biểu niệm'], ans: 1, exp: 'Nghĩa ngữ dụng (hay nghĩa biểu thái) biểu thị thái độ, tình cảm của người nói.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c4_05', topic: TOPICS[3], q: 'Trọng tâm chú ý phân tích, miêu tả của từ vựng - ngữ nghĩa học là:', opts: ['Nghĩa biểu niệm', 'Nghĩa biểu vật', 'Nghĩa ngữ dụng', 'Nghĩa cấu trúc'], ans: 0, exp: 'Nghĩa biểu niệm là hạt nhân trung tâm trong nghiên cứu ngữ nghĩa từ vựng.', src: 'PDF1' },
+      { id: 'c4_06', topic: TOPICS[3], q: 'Có bao nhiêu cặp lưỡng phân thường gặp khi phân loại nghĩa của từ đa nghĩa?', opts: ['2', '3', '4', '5'], ans: 2, exp: '4 cặp: gốc-phái sinh, tự do-hạn chế, trực tiếp-chuyển tiếp, thường trực-không thường trực.', src: 'PDF1' },
+      { id: 'c4_07', topic: TOPICS[3], q: 'Dựa vào nguồn gốc của nghĩa, đâu là lưỡng phân của từ đa nghĩa?', opts: ['Nghĩa gốc - nghĩa phái sinh', 'Nghĩa tự do - nghĩa chuyển tiếp', 'Nghĩa trực tiếp - nghĩa thường trực', 'Nghĩa hạn chế - nghĩa không thường trực'], ans: 0, exp: 'Xét theo nguồn gốc hình thành: nghĩa gốc (có trước) và nghĩa phái sinh (phát triển sau).', src: 'PDF1' },
+      { id: 'c4_08', topic: TOPICS[3], q: 'Tiêu chí dựa vào mối quan hệ định danh giữa từ với đối tượng cho kết quả lưỡng phân đa nghĩa nào?', opts: ['Nghĩa tự do - nghĩa hạn chế', 'Nghĩa thường trực - không thường trực', 'Nghĩa gốc - nghĩa phái sinh', 'Nghĩa trực tiếp - nghĩa chuyển tiếp'], ans: 3, exp: 'Quan hệ định danh trực tiếp cho nghĩa trực tiếp; định danh gián tiếp qua ẩn dụ/hoán dụ cho nghĩa chuyển tiếp.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c4_09', topic: TOPICS[3], q: 'Trong cụm từ "Anh hùng rơm", từ "rơm" mang nghĩa nào trong phân loại nghĩa của từ đa nghĩa?', opts: ['Nghĩa thường trực', 'Nghĩa tự do', 'Nghĩa trực tiếp', 'Nghĩa phái sinh'], ans: 3, exp: '"Rơm" ở đây chỉ sự hời hợt, không thực chất -> nghĩa phái sinh.', src: 'PDF1' },
+      { id: 'c4_10', topic: TOPICS[3], q: '"Sắt" mang nghĩa tự do trong cụm từ nào sau đây?', opts: ['Kỉ luật sắt', 'Bàn tay sắt', 'Giường sắt', 'Mặt sắt'], ans: 2, exp: 'Trong "giường sắt", "sắt" chỉ chất liệu kim loại (nghĩa tự do).', src: 'PDF1' },
+      { id: 'c4_11', topic: TOPICS[3], q: 'Trong câu thơ "Thuyền về thuyền nhớ bến chăng? / Bến thì một dạ khăng khăng đợi thuyền", tác giả dùng phương thức chuyển nghĩa nào?', opts: ['Chuyển nghĩa hoán dụ', 'Chuyển nghĩa ẩn dụ', 'So sánh', 'Nhân hóa'], ans: 1, exp: 'Thuyền - Bến ẩn dụ cho người ra đi và người ở lại.', src: 'PDF1' },
+      { id: 'c4_12', topic: TOPICS[3], q: 'Trong câu thơ "Áo chàm đưa buổi phân ly / Cầm tay nhau biết nói gì hôm nay", từ "áo chàm" phát triển nghĩa nhờ:', opts: ['Chuyển nghĩa hoán dụ', 'Chuyển nghĩa ẩn dụ', 'So sánh', 'Nhân hóa'], ans: 0, exp: 'Lấy trang phục đặc trưng (áo chàm) để chỉ đồng bào Việt Bắc -> hoán dụ.', src: 'PDF1' },
+      { id: 'c4_13', topic: TOPICS[3], q: 'Từ nào dưới đây KHÔNG phải là từ được tạo ra bởi phương thức chuyển nghĩa ẩn dụ?', opts: ['Mắt biếc', 'Mắt lưới', 'Mắt na', 'Mắt bão'], ans: 0, exp: '"Mắt biếc" dùng nghĩa gốc của "mắt" (bộ phận cơ thể người).', src: 'PDF2' },
+      { id: 'c4_14', topic: TOPICS[3], q: 'Từ "cổ" trong "cổ áo", "bà ấy đau cổ", "cổ bình" có quan hệ với nhau như thế nào về mặt ngữ nghĩa?', opts: ['Trái nghĩa', 'Đa nghĩa', 'Đồng âm', 'Đồng nghĩa'], ans: 1, exp: 'Các nghĩa đều có liên hệ về vị trí/hình dáng thắt lại -> từ đa nghĩa.', src: 'PDF2' },
+
+      // --- CHỦ ĐỀ 5: TỪ ĐỒNG ÂM, ĐỒNG NGHĨA, TRÁI NGHĨA & CHƠI CHỮ (17 câu) ---
+      { id: 'c5_01', topic: TOPICS[4], q: 'Từ đồng âm là những từ:', opts: ['Gần giống nhau về ngữ âm, khác nhau về nghĩa', 'Trùng nhau về ngữ âm, khác nhau hoàn toàn về nghĩa', 'Trùng nhau về ngữ âm và nghĩa', 'Trùng nhau về ngữ âm, gần giống nhau về nghĩa'], ans: 1, exp: 'Đồng âm là giống nhau về vỏ âm thanh nhưng khác hẳn nhau về nghĩa, không có liên hệ ngữ nghĩa.', src: 'PDF1' },
+      { id: 'c5_02', topic: TOPICS[4], q: 'Từ đồng âm khác từ đa nghĩa ở điểm cơ bản nào?', opts: ['Từ đồng âm khác nhau về nguồn gốc, trùng ngữ âm; từ đa nghĩa chung cả nguồn gốc lẫn ngữ âm', 'Từ đồng âm chung nguồn gốc, khác ngữ âm', 'Từ đồng âm chung nguồn gốc và trùng ngữ âm', 'Từ đa nghĩa khác nguồn gốc lẫn ngữ âm'], ans: 0, exp: 'Từ đa nghĩa phát triển từ cùng một nghĩa gốc; từ đồng âm thường khác nguồn gốc hoặc đã đứt đoạn liên hệ nghĩa.', src: 'PDF1' },
+      { id: 'c5_03', topic: TOPICS[4], q: 'Con đường hình thành hiện tượng đồng âm trong tiếng Việt là:', opts: ['Chỉ do vay mượn từ ngôn ngữ khác', 'Không lý giải được nguyên nhân, do chuyển đổi từ loại, do vay mượn ngôn ngữ khác, do tách biệt nghĩa từ đa nghĩa', 'Chỉ do biến đổi ngữ âm lịch sử', 'Chỉ do chuyển đổi từ loại'], ans: 1, exp: 'Có 4 con đường chính hình thành đồng âm trong tiếng Việt.', src: 'PDF2' },
+      { id: 'c5_04', topic: TOPICS[4], q: 'Những từ đồng âm cùng từ loại được gọi là:', opts: ['Đồng âm từ vựng - ngữ pháp', 'Đồng âm từ vựng', 'Đồng âm tiếng với tiếng', 'Đồng âm từ với tiếng'], ans: 1, exp: 'Cùng từ loại là đồng âm từ vựng; khác từ loại là đồng âm từ vựng - ngữ pháp.', src: 'PDF2' },
+      { id: 'c5_05', topic: TOPICS[4], q: '"Nỗi lo lớn nhất suốt một đời Bác là lo cho dân, cho nước." Hai từ "lo" thuộc loại đồng âm nào?', opts: ['Đồng âm từ vựng - ngữ pháp', 'Đồng âm từ vựng', 'Đồng âm bộ phận', 'Đồng âm từ với tiếng'], ans: 0, exp: '"lo" (1) là danh từ, "lo" (2) là động từ -> khác từ loại.', src: 'PDF1' },
+      { id: 'c5_06', topic: TOPICS[4], q: 'Trường hợp nào sau đây là đồng âm từ vựng?', opts: ['Cày (cái cày); cày (cày ruộng)', 'Khoan (cái khoan); khoan (khoan giếng)', 'Đường kính (đường ăn); đường kính (dây cung lớn nhất của đường tròn)', 'Chỉ (cuộn chỉ); chỉ (chỉ tay)'], ans: 2, exp: 'Cả hai từ "đường kính" đều là danh từ.', src: 'PDF1' },
+      { id: 'c5_07', topic: TOPICS[4], q: '"Sầu riêng mà hóa vui chung trăm nhà." Chữ "riêng" trong câu thơ là lối chơi chữ dựa trên:', opts: ['Đồng âm từ với tiếng', 'Đồng âm từ vựng - ngữ pháp', 'Đồng âm từ vựng', 'Không phải phép đồng âm'], ans: 0, exp: 'Tiếng "riêng" trong từ "sầu riêng" đồng âm với từ đơn "riêng" (đối lập với "chung").', src: 'PDF1' },
+      { id: 'c5_08', topic: TOPICS[4], q: '"Con trai Văn Cốc lên dốc bắn cò" sử dụng cách chơi chữ nào?', opts: ['Chơi chữ đồng nghĩa: Cốc - Cò', 'Chơi chữ láy âm: Cốc - dốc', 'Chơi chữ đồng âm: Văn Cốc - bắn cò', 'Chơi chữ đồng âm tiếng với từ: Cốc = con cốc, cùng loài với cò'], ans: 3, exp: 'Tiếng "Cốc" trong tên riêng đồng âm với từ "cốc" (chim cốc).', src: 'PDF2' },
+      { id: 'c5_09', topic: TOPICS[4], q: '"Da trắng vỗ bì bạch. Rừng sâu mưa lâm thâm." Câu đối trên sử dụng biện pháp chơi chữ nào?', opts: ['Chơi chữ trái nghĩa', 'Chơi chữ đồng âm', 'Chơi chữ đa nghĩa', 'Chơi chữ đồng nghĩa'], ans: 3, exp: 'Bì bạch (Hán-Việt: da trắng) đồng nghĩa với "da trắng"; lâm thâm (rừng sâu) đồng nghĩa với "rừng sâu".', src: 'PDF2' },
+      { id: 'c5_10', topic: TOPICS[4], q: 'Phát biểu nào sau đây là đúng về từ đồng nghĩa?', opts: ['Là những từ tương đồng nhau về nghĩa và âm thanh', 'Là những từ tương đồng nhau về nghĩa, không khác nhau về âm thanh', 'Là những từ tương đồng về nghĩa, khác âm thanh và không phân biệt sắc thái', 'Là những từ tương đồng với nhau về nghĩa, khác nhau về âm thanh và có phân biệt với nhau về sắc thái ngữ nghĩa hoặc sắc thái phong cách hoặc cả hai'], ans: 3, exp: 'Định nghĩa chuẩn về từ đồng nghĩa trong giáo trình.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c5_11', topic: TOPICS[4], q: 'Trong các nhóm từ sau đây, nhóm từ nào là nhóm từ đồng nghĩa?', opts: ['Coi, ngắm, trông, canh, gác, giữ', 'Ăn, xơi, chén, uống, hốc', 'Chết, hi sinh, từ trần, đi, mất', 'Ngắt, hái, bẻ, nhổ'], ans: 2, exp: 'Đều chỉ sự chấm dứt sự sống, khác nhau về sắc thái biểu cảm/phong cách.', src: 'PDF1' },
+      { id: 'c5_12', topic: TOPICS[4], q: 'Từ trung tâm của nhóm từ đồng nghĩa có đặc điểm:', opts: ['Thường là từ đơn', 'Thường có khả năng phái sinh lớn nhất', 'Mang tính chất trung hòa nhất về nghĩa', 'Tất cả đều đúng'], ans: 3, exp: 'Từ trung tâm có đủ cả 3 đặc điểm trên.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c5_13', topic: TOPICS[4], q: 'Từ trái nghĩa là:', opts: ['Những từ có nghĩa hoàn toàn đối lập nhau, khác nhau về ngữ âm', 'Những từ có nghĩa đối lập nhau, phản ánh khái niệm tương phản', 'Những từ có nghĩa đối lập nhau trong mối quan hệ tương liên, khác nhau về ngữ âm, phản ánh những khái niệm tương phản logic', 'Những từ có nghĩa đối lập nhau trong một ngữ cảnh nhất định'], ans: 2, exp: 'Phải nằm trong cùng một mối quan hệ tương liên và phản ánh khái niệm tương phản logic.', src: 'PDF1' },
+      { id: 'c5_14', topic: TOPICS[4], q: 'Trong "Anh ấy cao nhưng hơi gầy" và "Cái túi này nhỏ nhưng mà đẹp", hai cặp "cao - gầy" và "nhỏ - đẹp":', opts: ['Là 2 cặp từ trái nghĩa vì nghĩa đối lập nhau', 'Là 2 cặp từ trái nghĩa vì cùng xuất hiện trong một ngữ cảnh', 'Không phải là 2 cặp từ trái nghĩa vì không nằm trong mối quan hệ tương liên, không cùng phản ánh một khái niệm tương phản', 'Không có đáp án đúng'], ans: 2, exp: 'Cao đối lập với thấp; nhỏ đối lập với to — không cùng trục thuộc tính với gầy/đẹp.', src: 'PDF1' },
+      { id: 'c5_15', topic: TOPICS[4], q: 'Cặp từ trái nghĩa nào được coi là cặp từ trung tâm trong chuỗi "rắn - nát; rắn - mềm; rắn - nhão"?', opts: ['rắn - mềm', 'rắn - nát', 'rắn - nhão', 'A hoặc B'], ans: 0, exp: '"Rắn - mềm" mang tính khái quát và trung hòa nhất.', src: 'PDF1' },
+      { id: 'c5_16', topic: TOPICS[4], q: 'Phát biểu nào sau đây KHÔNG đúng về từ trái nghĩa ngữ cảnh?', opts: ['Là những cặp từ chỉ trái nghĩa với nhau trong một số trường hợp', 'Có mối quan hệ ngữ nghĩa sẵn có trong tổ chức từ vựng của hệ thống ngôn ngữ', 'Là những từ đối nghĩa lâm thời', 'Cơ sở hình thành ở các nghĩa ẩn dụ, hoán dụ của từ'], ans: 1, exp: 'Trái nghĩa ngữ cảnh chỉ hình thành lâm thời trong lời nói, không cố định trong hệ thống từ vựng.', src: 'PDF1' },
+      { id: 'c5_17', topic: TOPICS[4], q: '"... phân biệt một từ với hàng loạt từ khác, còn ... thì thống nhất các từ trong nhóm lại."', opts: ['Âm thanh và ý nghĩa', 'Cái biểu đạt và cái được biểu đạt', 'Ý nghĩa từ vựng và ý nghĩa ngữ pháp', 'Ý nghĩa ngữ pháp và ý nghĩa từ vựng'], ans: 2, exp: 'Ý nghĩa từ vựng mang tính cá biệt; ý nghĩa ngữ pháp mang tính khái quát hóa theo nhóm từ loại.', src: 'PDF2' },
+
+      // --- CHỦ ĐỀ 6: TỪ LOẠI TIẾNG VIỆT (16 câu) ---
+      { id: 'c6_01', topic: TOPICS[5], q: '"Ý nghĩa khái quát, khả năng kết hợp, chức vụ cú pháp của từ trong câu" là 3 tiêu chí để phân định:', opts: ['Kiểu từ', 'Từ loại', 'Loại từ', 'Đoản ngữ'], ans: 1, exp: '3 tiêu chí cơ bản phân chia từ loại tiếng Việt.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c6_02', topic: TOPICS[5], q: 'Hai tiểu từ loại vừa có tính chất của thực từ vừa có tính chất của hư từ là:', opts: ['Phụ từ và kết từ', 'Danh từ và động từ', 'Động từ và tính từ', 'Số từ và đại từ'], ans: 3, exp: 'Số từ và đại từ là lớp từ trung gian giữa thực từ và hư từ.', src: 'PDF2' },
+      { id: 'c6_03', topic: TOPICS[5], q: 'Từ nào KHÔNG phải là danh từ tổng hợp?', opts: ['Quần áo', 'Binh lính', 'Cà rốt', 'Máy móc'], ans: 2, exp: '"Cà rốt" là danh từ chỉ loại sự vật cụ thể, không phải danh từ tổng hợp.', src: 'PDF1' },
+      { id: 'c6_04', topic: TOPICS[5], q: 'Các từ "đất, đá, sắt, muối, nước, dầu..." thuộc loại danh từ nào?', opts: ['Danh từ vật thể', 'Danh từ chất thể', 'Danh từ tượng thể', 'Danh từ tập thể'], ans: 1, exp: 'Chỉ các chất liệu không đếm trực tiếp theo đơn vị cá thể.', src: 'PDF1' },
+      { id: 'c6_05', topic: TOPICS[5], q: 'Danh từ chỉ đơn vị thời gian "năm, tháng, tuần, giờ, vụ, mùa..." thuộc nhóm danh từ nào?', opts: ['Danh từ đếm được', 'Danh từ không đếm được', 'Danh từ đếm được tuyệt đối', 'Danh từ trừu tượng'], ans: 2, exp: 'Kết hợp trực tiếp với số từ mà không cần danh từ chỉ loại.', src: 'PDF1' },
+      { id: 'c6_06', topic: TOPICS[5], q: 'Chức vụ ngữ pháp của động từ trong câu là:', opts: ['Chủ ngữ', 'Luôn là vị ngữ', 'Thường là vị ngữ, nhưng cũng có khi là chủ ngữ', 'Các bộ phận phụ khác'], ans: 2, exp: 'Động từ làm vị ngữ là chủ yếu, đôi khi làm chủ ngữ (ví dụ: "Lao động là vinh quang").', src: 'PDF1' },
+      { id: 'c6_07', topic: TOPICS[5], q: 'Từ "hát" là loại động từ nào?', opts: ['Động từ ngoại động', 'Động từ nội động', 'Cả động từ ngoại động và nội động', 'Không thuộc loại nào nói trên'], ans: 2, exp: 'Có thể dùng nội động ("Cô ấy đang hát") hoặc ngoại động ("Cô ấy hát một bài dân ca").', src: 'PDF1' },
+      { id: 'c6_08', topic: TOPICS[5], q: 'Từ "khao khát" thuộc nhóm động từ nào?', opts: ['Động từ chỉ trạng thái tâm lý', 'Động từ chỉ tình thái', 'Động từ chỉ hành động', 'Động từ chỉ trạng thái khác'], ans: 0, exp: 'Biểu thị trạng thái tâm lý bên trong.', src: 'PDF1' },
+      { id: 'c6_09', topic: TOPICS[5], q: 'Trong những từ sau đây, từ nào là tính từ quan hệ?', opts: ['Thông minh', 'Ướt', 'Côn đồ', 'Bẩn'], ans: 2, exp: 'Tính từ quan hệ không kết hợp với phó từ chỉ mức độ như "rất, hơi, lắm" theo nghĩa thông thường.', src: 'PDF1' },
+      { id: 'c6_10', topic: TOPICS[5], q: 'Trong những từ loại dưới đây, từ loại nào chỉ xác định ở phạm vi bậc câu?', opts: ['Số từ', 'Đại từ', 'Tính từ', 'Thán từ'], ans: 3, exp: 'Thán từ hoạt động độc lập ở bậc câu để bộc lộ cảm xúc.', src: 'PDF1' },
+      { id: 'c6_11', topic: TOPICS[5], q: 'Phụ từ là:', opts: ['Những từ chỉ quan hệ bình đẳng, chính phụ để liên kết', 'Những từ chuyên làm thành tố phụ cho danh từ và thành tố phụ cho vị từ', 'Những từ nhấn mạnh chỉ xuất hiện ở bậc câu', 'Những từ biểu thị cảm xúc trực tiếp'], ans: 1, exp: 'Phụ từ gồm định từ (phụ cho danh từ) và phó từ (phụ cho động từ/tính từ).', src: 'PDF1' },
+      { id: 'c6_12', topic: TOPICS[5], q: 'Những từ "và, còn, mà, là, vì, thì, nên, nếu, tuy, mặc dù" thuộc từ loại nào?', opts: ['Trợ từ', 'Đại từ', 'Thán từ', 'Kết từ'], ans: 3, exp: 'Dùng để liên kết các từ, cụm từ hoặc vế câu.', src: 'PDF1' },
+      { id: 'c6_13', topic: TOPICS[5], q: 'Từ loại nào chỉ xuất hiện ở bậc câu để đánh dấu câu theo mục đích nói hoặc biểu hiện thái độ người nói?', opts: ['Tình thái từ', 'Trợ từ', 'Đại từ', 'Thán từ'], ans: 0, exp: 'Ví dụ: à, ư, nhỉ, nhé, đi, thôi, hả...', src: 'PDF1' },
+      { id: 'c6_14', topic: TOPICS[5], q: 'Xác định từ loại của tất cả các từ trong câu: "Bây giờ / tháng / mấy / rồi / hả / em?"', opts: ['Đại từ, danh từ, phó từ, đại từ, tính từ, danh từ', 'Đại từ, danh từ, đại từ, phó từ, tình thái từ, danh từ', 'Đại từ, danh từ, phó từ, đại từ, tình thái từ, danh từ', 'Đại từ, phó từ, danh từ, tình thái từ, đại từ, danh từ'], ans: 1, exp: 'Bây giờ (đại từ), tháng (danh từ), mấy (đại từ hỏi), rồi (phó từ), hả (tình thái từ), em (danh từ).', src: 'PDF1' },
+      { id: 'c6_15', topic: TOPICS[5], q: 'Từ "đi" trong câu nào dưới đây có chức năng là tình thái từ?', opts: ['Ngủ đi em, tóc gió thôi bay!', 'Thu đi cho lá vàng bay.', 'Mắt chợt tìm nhau rồi lại quay đi.', 'Em đi qua chuyến đò thấy con trăng đang nằm ngủ.'], ans: 0, exp: '"đi" trong "Ngủ đi em" đánh dấu câu cầu khiến -> tình thái từ.', src: 'PDF1' },
+      { id: 'c6_16', topic: TOPICS[5], q: '"Landon không ngờ rằng cô gái rụt rè và mờ nhạt cậu chọn sẽ lột xác thành thiên thần xinh đẹp trong ngày công diễn vở kịch Giáng sinh." Câu trên có bao nhiêu tính từ và động từ?', opts: ['3 tính từ và 4 động từ', '4 tính từ và 5 động từ', '3 tính từ và 5 động từ', '4 tính từ và 4 động từ'], ans: 0, exp: '3 tính từ (rụt rè, mờ nhạt, xinh đẹp); 4 động từ (ngờ, chọn, lột xác, công diễn).', src: 'PDF2' },
+
+      // --- CHỦ ĐỀ 7: ĐOẢN NGỮ (DANH NGỮ & ĐỘNG NGỮ) (22 câu) ---
+      { id: 'c7_01', topic: TOPICS[6], q: 'Đoản ngữ là gì?', opts: ['Là một tổ hợp từ có quan hệ chủ vị', 'Là một tổ hợp từ có quan hệ bình đẳng', 'Là một tổ hợp từ có quan hệ chính phụ', 'Là một tổ hợp từ có quan hệ đồng nghĩa'], ans: 2, exp: 'Đoản ngữ (cụm chính phụ) gồm thành tố chính làm trung tâm và các thành tố phụ bổ nghĩa.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c7_02', topic: TOPICS[6], q: 'Nhóm nào gồm toàn các cụm từ tự do?', opts: ['Cụm chính phụ, cụm đẳng lập, thành ngữ', 'Cụm chủ vị, cụm đẳng lập, cụm chính phụ', 'Quán ngữ, ngữ cố định định danh, thành ngữ', 'Cụm từ ghép, cụm từ láy, cụm từ ngẫu hợp'], ans: 1, exp: '3 kiểu cụm từ tự do: cụm chính phụ (đoản ngữ), cụm đẳng lập, cụm chủ vị.', src: 'PDF2' },
+      { id: 'c7_03', topic: TOPICS[6], q: 'Căn cứ theo vị trí tổ hợp, đoản ngữ gồm có mấy phần và là những phần nào?', opts: ['2 phần: phần chính, phần phụ', '3 phần: phần phụ trước, phần trung tâm, phần phụ sau', '4 phần: phần phụ, phần trước, phần trung tâm, phần sau', 'Tất cả đều sai'], ans: 1, exp: 'Mô hình chung của đoản ngữ có 3 phần: phụ trước - trung tâm - phụ sau.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c7_04', topic: TOPICS[6], q: 'Đoản ngữ được gọi tên theo tiêu chí nào?', opts: ['Từ loại của thành tố chính', 'Từ loại của thành tố phụ', 'Câu chứa đoản ngữ', 'Cả thành tố chính và thành tố phụ'], ans: 0, exp: 'Thành tố chính là danh từ -> danh ngữ; động từ -> động ngữ; tính từ -> tính ngữ.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c7_05', topic: TOPICS[6], q: 'Danh ngữ là đoản ngữ có ... làm trung tâm và các ... bổ sung ý nghĩa cho trung tâm:', opts: ['Danh từ - định tố', 'Danh từ - bổ ngữ', 'Bổ tố - danh ngữ', 'Định tố - động ngữ'], ans: 0, exp: 'Danh ngữ có danh từ làm trung tâm và các định tố (phụ trước, phụ sau) bổ nghĩa.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c7_06', topic: TOPICS[6], q: 'Trong kiến trúc "danh từ chỉ loại + tổ hợp từ tự do miêu tả" thì:', opts: ['Danh từ chỉ loại là thành tố phụ trước', 'Tổ hợp từ tự do là thành tố chính', 'Danh từ chỉ loại là thành tố chính, tổ hợp từ tự do miêu tả là thành tố phụ sau', 'Cả hai đều là thành tố phụ'], ans: 2, exp: 'Danh từ chỉ loại giữ vai trò trung tâm khi không có danh từ sự vật đi kèm.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c7_07', topic: TOPICS[6], q: 'Xác định thành tố chính trong cụm danh từ "bốn con trâu đang gặm cỏ đằng ấy":', opts: ['bốn', 'con trâu', 'đang gặm cỏ đằng ấy', 'bốn con'], ans: 1, exp: '"con trâu" (danh từ chỉ loại + danh từ) là thành tố chính; "bốn" là phụ trước, "đang gặm cỏ đằng ấy" là phụ sau.', src: 'PDF1' },
+      { id: 'c7_08', topic: TOPICS[6], q: 'Thành tố phụ trước của danh ngữ có mấy vị trí?', opts: ['2 vị trí', '3 vị trí (-3, -2, -1)', '4 vị trí', '5 vị trí'], ans: 1, exp: 'Gồm vị trí -3 (tổng lượng), -2 (số lượng/quán từ), -1 (từ "cái" chỉ xuất).', src: 'PDF2' },
+      { id: 'c7_09', topic: TOPICS[6], q: 'Trong cụm danh từ, vị trí -3 (các từ "tất cả, tất thảy, toàn bộ...") bổ sung ý nghĩa về:', opts: ['Tổng lượng', 'Số lượng nhỏ', 'Mức độ', 'Quy mô'], ans: 0, exp: 'Vị trí -3 chuyên biểu thị ý nghĩa tổng lượng.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c7_10', topic: TOPICS[6], q: 'Các từ "những, các, mỗi, mọi" và số từ nằm ở vị trí nào trong danh ngữ?', opts: ['Trung tâm', 'Vị trí -2', 'Vị trí -1', 'Vị trí -3'], ans: 1, exp: 'Vị trí -2 chứa số từ, từ phỏng định, từ phân phối, quán từ.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c7_11', topic: TOPICS[6], q: 'Từ "cái" ở vị trí -1 trong danh ngữ có tác dụng gì?', opts: ['Chỉ xuất, nhấn mạnh sự vật nêu ở thành tố chính', 'Chỉ tổng lượng', 'Chỉ số lượng', 'Chỉ hàm ý phân phối'], ans: 0, exp: 'Ví dụ: "cái con mèo đen ấy" -> "cái" ở -1 có tác dụng chỉ xuất.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c7_12', topic: TOPICS[6], q: 'Số từ có thể đi trực tiếp với danh từ tổng hợp nếu danh từ đó là:', opts: ['Danh từ chỉ đồ vật', 'Danh từ chỉ người thân thuộc', 'Danh từ chỉ con vật', 'Cả A và B'], ans: 1, exp: 'Ví dụ: "hai vợ chồng", "ba anh em", "bốn cha con".', src: 'Gộp PDF1+PDF2' },
+      { id: 'c7_13', topic: TOPICS[6], q: 'Ở vị trí 2 (đ5) sau danh từ trung tâm là các từ nào?', opts: ['Tất cả, tất thảy, toàn bộ', 'Những, các, mỗi, mọi', 'Đã, đang, sẽ, vừa mới', 'Từ chỉ định: này, nọ, kia, ấy, đó'], ans: 3, exp: 'Vị trí ngoài cùng bên phải danh ngữ dành cho các từ chỉ định.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c7_14', topic: TOPICS[6], q: 'Cụm danh từ "cô gái rụt rè và mờ nhạt ấy" có mô hình cấu tạo:', opts: ['đ1 - D - đ4', 'đ3 - D - đ5', 'đ1 - đ2 - đ3 - D - đ4 - đ5', 'D - đ4 - đ5'], ans: 3, exp: 'D (cô gái) - đ4 (rụt rè và mờ nhạt) - đ5 (ấy).', src: 'PDF2' },
+      { id: 'c7_15', topic: TOPICS[6], q: 'Động ngữ là đoản ngữ có ... làm trung tâm và các ... cụ thể hóa ý nghĩa cho ... trung tâm:', opts: ['Động ngữ - định tố - động ngữ', 'Động ngữ - bổ ngữ - danh ngữ', 'Động từ - bổ tố - động từ', 'Động từ - định tố - động ngữ'], ans: 2, exp: 'Động từ làm trung tâm và các bổ tố (phụ trước, phụ sau) bổ sung ý nghĩa.', src: 'PDF2' },
+      { id: 'c7_16', topic: TOPICS[6], q: 'Thành tố chính của động ngữ có thể là:', opts: ['1 động từ, 1 cụm động từ, 1 danh từ', '1 động từ, 1 chuỗi động từ, 1 thành ngữ', '1 động từ, 1 chuỗi tính từ, 1 tục ngữ', '1 cụm động từ, 1 chuỗi từ, 1 thành ngữ'], ans: 1, exp: 'Trung tâm động ngữ có thể là động từ đơn, chuỗi động từ (khứ hồi/liên hợp) hoặc thành ngữ.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c7_17', topic: TOPICS[6], q: 'Xác định thành tố trung tâm của đoản ngữ động từ "Đã đi chợ mua đồ ăn":', opts: ['Đã', 'Đi', 'Đi chợ', 'Mua đồ ăn'], ans: 2, exp: '"Đã" là phụ trước, "đi chợ" là trung tâm, "mua đồ ăn" là bổ ngữ chỉ mục đích.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c7_18', topic: TOPICS[6], q: 'Cho câu: "Tôi đã tặng cuốn sách đấy cho anh ta." Bổ ngữ trực tiếp và bổ ngữ gián tiếp lần lượt là:', opts: ['Tôi, cuốn sách đấy', 'Cuốn sách đấy, tôi', 'Cuốn sách đấy, anh ta', 'Anh ta, cuốn sách đấy'], ans: 2, exp: 'Trực tiếp (đối tượng chịu tác động): cuốn sách đấy; gián tiếp (người nhận): anh ta.', src: 'PDF1' },
+      { id: 'c7_19', topic: TOPICS[6], q: 'Trong các lớp từ con thuộc thành tố phụ sau của động từ, ba từ "xong, rồi, đã" thuộc lớp từ con nào?', opts: ['Lớp từ chỉ ý kết thúc', 'Lớp từ chỉ ý mệnh lệnh', 'Lớp từ chỉ mức độ', 'Lớp từ chỉ kết quả'], ans: 0, exp: 'Biểu thị sự hoàn thành hoặc kết thúc giai đoạn hành động.', src: 'PDF1' },
+      { id: 'c7_20', topic: TOPICS[6], q: 'Các từ "ra, vào, tới, lui, qua lại..." làm phụ sau động từ thuộc lớp từ nào?', opts: ['Lớp từ chỉ ý cùng chung', 'Lớp từ chỉ ý qua lại', 'Lớp từ chỉ kết quả', 'Lớp từ chỉ hướng hư hóa'], ans: 3, exp: 'Các động từ chỉ hướng chuyển thành phụ từ chỉ hướng hư hóa.', src: 'PDF1' },
+      { id: 'c7_21', topic: TOPICS[6], q: 'Các từ "được, mất, phải" làm phụ sau động từ thuộc lớp từ con nào?', opts: ['Lớp từ chỉ ý cùng chung', 'Lớp từ chỉ cách thức', 'Lớp từ chỉ hướng hư hóa', 'Lớp từ chỉ kết quả'], ans: 3, exp: 'Biểu thị kết quả đạt được hay không đạt được của hành động.', src: 'PDF1' },
+      { id: 'c7_22', topic: TOPICS[6], q: 'Xác định thành tố trung tâm của cụm động từ "đang định về quê":', opts: ['về quê', 'định về quê', 'định', 'về'], ans: 1, exp: '"đang" là phó từ phụ trước; "định về quê" là tổ hợp trung tâm.', src: 'PDF2' },
+
+      // --- CHỦ ĐỀ 8: CÂU & PHÂN LOẠI CÂU (16 câu) ---
+      { id: 'c8_01', topic: TOPICS[7], q: 'Cách phân chia câu thành: câu tường thuật, câu mệnh lệnh, câu nghi vấn, câu cảm thán dựa vào tiêu chí nào?', opts: ['Căn cứ vào ý nghĩa', 'Căn cứ vào mối quan hệ với hiện thực', 'Căn cứ vào mục đích nói', 'Căn cứ vào cấu tạo ngữ pháp'], ans: 2, exp: '4 kiểu câu cơ bản theo mục đích giao tiếp (mục đích nói).', src: 'Gộp PDF1+PDF2' },
+      { id: 'c8_02', topic: TOPICS[7], q: 'Các kiểu câu phân loại căn cứ vào mối quan hệ với hiện thực là:', opts: ['Câu trần thuật và câu cảm thán', 'Câu khẳng định và câu phủ định', 'Câu mệnh lệnh và câu nghi vấn', 'Câu đơn và câu ghép'], ans: 1, exp: 'Xét theo quan hệ với hiện thực: khẳng định hoặc phủ định.', src: 'PDF1' },
+      { id: 'c8_03', topic: TOPICS[7], q: 'Phân loại câu theo cấu tạo ngữ pháp cho ra hai kiểu câu lớn nào?', opts: ['Câu khẳng định và câu phủ định', 'Câu đơn và câu ghép', 'Câu đặc biệt và câu dưới bậc', 'Câu tường thuật và câu nghi vấn'], ans: 1, exp: 'Câu đơn (1 nòng cốt C-V hoặc đặc biệt) và câu ghép (từ 2 nòng cốt C-V trở lên).', src: 'PDF2' },
+      { id: 'c8_04', topic: TOPICS[7], q: 'Trong câu đơn 2 thành phần, những thành phần nào đóng vai trò làm nòng cốt câu?', opts: ['Chủ ngữ và vị ngữ', 'Trạng ngữ và chủ ngữ', 'Bổ ngữ và vị ngữ', 'Khởi ngữ và vị ngữ'], ans: 0, exp: 'Chủ ngữ và vị ngữ tạo nên nòng cốt câu.', src: 'PDF1' },
+      { id: 'c8_05', topic: TOPICS[7], q: '"Đây là bạn của tôi." Nhận xét phù hợp với câu này là:', opts: ['Câu đơn có vị ngữ là tính từ', 'Câu đơn có vị ngữ là động từ', 'Câu đơn có từ không độc lập làm vị ngữ chỉ quan hệ đồng nhất', 'Câu đơn có từ không độc lập làm vị ngữ chỉ quan hệ sở thuộc'], ans: 2, exp: 'Từ "là" nối chủ ngữ với danh ngữ vị ngữ chỉ quan hệ đồng nhất.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c8_06', topic: TOPICS[7], q: '"Dân như nước, mình như cá" có vị ngữ chỉ quan hệ nào?', opts: ['Quan hệ đồng nhất', 'Quan hệ tương đương (so sánh)', 'Quan hệ với vật liệu', 'Quan hệ sở thuộc'], ans: 1, exp: 'Từ "như" biểu thị quan hệ tương đương/so sánh.', src: 'PDF1' },
+      { id: 'c8_07', topic: TOPICS[7], q: 'Xác định thành phần câu trong: "Vì vậy, hôm ấy - đúng vào ngày cuối năm - tôi viết bức thư này":', opts: ['Liên ngữ, Trạng ngữ, Đề ngữ, Chủ ngữ, Vị ngữ, Bổ ngữ, Phụ ngữ', 'Bổ ngữ, Chủ ngữ, Vị ngữ', 'Liên ngữ, Trạng ngữ, Giải ngữ, Chủ ngữ, Vị ngữ, Bổ ngữ, Phụ ngữ', 'Trạng ngữ, Chủ ngữ, Vị ngữ'], ans: 2, exp: 'Vì vậy (LN), hôm ấy (TN), đúng vào ngày cuối năm (GN), tôi (CN), viết (VN), bức thư (BN), này (PN).', src: 'PDF1' },
+      { id: 'c8_08', topic: TOPICS[7], q: 'Thành phần giải ngữ (chú thích) là:', opts: ['Thành phần nằm trong khung câu', 'Thành phần nội hướng', 'Thành phần ngoại hướng', 'Thành phần nòng cốt'], ans: 2, exp: 'Giải ngữ nằm ngoài khung nòng cốt, bổ sung chú thích.', src: 'PDF1' },
+      { id: 'c8_09', topic: TOPICS[7], q: 'Theo cấu tạo ngữ pháp, câu "Trong nhà có khách" thuộc kiểu câu nào?', opts: ['Câu đơn hai thành phần', 'Câu ghép', 'Câu đặc biệt', 'Câu rút gọn'], ans: 2, exp: 'Câu đặc biệt tồn tại (chỉ có trạng ngữ + vị từ tồn tại "có" + bổ ngữ, không có chủ ngữ).', src: 'Gộp PDF1+PDF2' },
+      { id: 'c8_10', topic: TOPICS[7], q: 'Câu "Oi bức quá chừng" thuộc kiểu câu nào?', opts: ['Câu đặc biệt vị từ', 'Câu đơn hai thành phần', 'Câu đặc biệt danh từ', 'Câu đặc biệt tình thái'], ans: 0, exp: 'Trung tâm là tính từ (vị từ) "oi bức".', src: 'PDF2' },
+      { id: 'c8_11', topic: TOPICS[7], q: '... là câu có hai kết cấu chủ - vị nòng cốt trở lên, không bao hàm lẫn nhau, liên hệ với nhau bằng những quan hệ ngữ pháp nhất định:', opts: ['Câu ghép', 'Câu đơn hai thành phần', 'Câu đặc biệt', 'Câu rút gọn'], ans: 0, exp: 'Định nghĩa chuẩn của câu ghép.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c8_12', topic: TOPICS[7], q: 'Xét về mặt ngữ pháp, câu ghép được chia thành 4 loại nào?', opts: ['Đẳng lập, chính phụ, chuỗi', 'Đẳng lập, chính phụ, qua lại, chuỗi', 'Đẳng lập, chính phụ, lồng', 'Chính phụ, qua lại, chuỗi'], ans: 1, exp: 'Gồm: câu ghép đẳng lập, chính phụ, qua lại (hô ứng) và ghép chuỗi.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c8_13', topic: TOPICS[7], q: 'Câu "Đêm càng khuya trăng càng sáng" thuộc kiểu câu ghép nào?', opts: ['Ghép chuỗi', 'Ghép đẳng lập', 'Ghép chính phụ', 'Ghép qua lại'], ans: 3, exp: 'Dùng cặp phó từ hô ứng "càng... càng..." -> câu ghép qua lại.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c8_14', topic: TOPICS[7], q: 'Câu "Mưa lâm thâm, gió trở lạnh, bầu trời u ám" thuộc kiểu câu ghép nào?', opts: ['Ghép chuỗi', 'Ghép đẳng lập', 'Ghép chính phụ', 'Ghép qua lại'], ans: 0, exp: 'Các vế câu nối trực tiếp bằng dấu phẩy, không dùng kết từ hay cặp phụ từ.', src: 'PDF2' },
+      { id: 'c8_15', topic: TOPICS[7], q: '"Trên trời không một vì sao." Câu này thuộc kiểu câu nào?', opts: ['Câu đơn hai thành phần', 'Câu ghép', 'Câu phủ định đặc biệt', 'Câu ghép lồng'], ans: 2, exp: 'Câu đặc biệt mang ý nghĩa phủ định sự tồn tại.', src: 'PDF2' },
+      { id: 'c8_16', topic: TOPICS[7], q: '"Theo các nhà khoa học đã cảnh báo biến thể Omicron là một biến thể đáng lo ngại." Câu này mắc lỗi gì?', opts: ['Lỗi dùng sai từ', 'Lỗi thiếu chủ ngữ', 'Lỗi thiếu vị ngữ', 'Lỗi logic'], ans: 1, exp: 'Từ "Theo" biến chủ ngữ thành trạng ngữ nên câu bị thiếu chủ ngữ.', src: 'PDF2' },
+
+      // --- CHỦ ĐỀ 9: GIAO TIẾP, CHIẾU VẬT & CHỈ XUẤT (24 câu) ---
+      { id: 'c9_01', topic: TOPICS[8], q: 'Charles William Morris phân biệt ba phương diện của tín hiệu học thành:', opts: ['Âm vị, âm tố, âm tiết', 'Hình vị, từ đơn, từ ghép', 'Kết học, nghĩa học, dụng học', 'Từ loại, đoản ngữ, câu'], ans: 2, exp: 'Kết học (cú pháp), nghĩa học (ngữ nghĩa), dụng học (ngữ dụng).', src: 'Gộp PDF1+PDF2' },
+      { id: 'c9_02', topic: TOPICS[8], q: '... là phương diện liên kết tín hiệu với tín hiệu trong một thông điệp.', opts: ['Kết học', 'Nghĩa học', 'Dụng học', 'Giao tiếp'], ans: 0, exp: 'Kết học nghiên cứu quan hệ giữa các tín hiệu với nhau.', src: 'PDF2' },
+      { id: 'c9_03', topic: TOPICS[8], q: 'Hoạt động giao tiếp được coi là:', opts: ['Hành động đơn phương', 'Hành động vật lý', 'Hành động xã hội', 'Hành động cá nhân'], ans: 2, exp: 'Giao tiếp luôn diễn ra trong tương tác xã hội giữa người nói và người nghe.', src: 'PDF2' },
+      { id: 'c9_04', topic: TOPICS[8], q: 'Theo giáo trình Ngữ dụng học, giao tiếp có bao nhiêu chức năng cơ bản?', opts: ['3', '4', '5', '6'], ans: 0, exp: '3 chức năng: thông tin, tạo lập quan hệ, biểu hiện.', src: 'PDF2' },
+      { id: 'c9_05', topic: TOPICS[8], q: 'Quan hệ liên cá nhân bị thay đổi thông qua giao tiếp thể hiện chức năng nào?', opts: ['Thông tin', 'Tạo lập quan hệ', 'Biểu hiện', 'Giải trí'], ans: 1, exp: 'Giao tiếp giúp thiết lập, duy trì hoặc thay đổi quan hệ giữa các nhân vật.', src: 'PDF2' },
+      { id: 'c9_06', topic: TOPICS[8], q: 'Một diễn ngôn tối đa có thể hàm chứa bao nhiêu vai giao tiếp?', opts: ['2', '3', '4', '5'], ans: 2, exp: '4 vai: chủ ngôn, thuyết ngôn, đích ngôn, tiếp ngôn.', src: 'PDF2' },
+      { id: 'c9_07', topic: TOPICS[8], q: 'Trong một cuộc giao tiếp bằng lời, tất cả các vai giao tiếp đều có thể có mặt hoặc vắng mặt, trừ:', opts: ['Thuyết ngôn', 'Đích ngôn', 'Chủ ngôn', 'Tiếp ngôn'], ans: 0, exp: 'Phải có người trực tiếp phát ra lời nói (thuyết ngôn).', src: 'PDF2' },
+      { id: 'c9_08', topic: TOPICS[8], q: 'Sp1: "Ông hãy gọi tôi là Max." / Sp2: "Không, thưa cậu Jordan." Sp1 đề nghị thay đổi điều gì?', opts: ['Ngữ cảnh', 'Vai giao tiếp mạnh - yếu', 'Quan hệ khoảng cách', 'Quan hệ tuổi tác'], ans: 2, exp: 'Gọi tên riêng thể hiện mong muốn thu hẹp quan hệ khoảng cách.', src: 'PDF2' },
+      { id: 'c9_09', topic: TOPICS[8], q: 'Sp1: "Cô hãy mang cho tôi một cốc cà phê." / Sp2: "Vâng ạ." Đoạn hội thoại cho thấy:', opts: ['Quan hệ thân cận', 'Quan hệ huyết thống', 'Quan hệ giữa Sp1 và Sp2 là quan hệ quyền uy', 'Quan hệ bình đẳng'], ans: 2, exp: 'Sp1 ra lệnh, Sp2 tuân lệnh kính trọng -> quan hệ quyền uy (trục dọc).', src: 'PDF2' },
+      { id: 'c9_10', topic: TOPICS[8], q: 'Các "nhân tố giao tiếp" gồm:', opts: ['Hoàn cảnh giao tiếp, thoại trường, ngữ huống', 'Vai giao tiếp, quan hệ liên cá nhân', 'Câu, phát ngôn, diễn ngôn', 'Ngữ cảnh, ngôn ngữ, diễn ngôn'], ans: 3, exp: '3 nhân tố lớn: ngữ cảnh, ngôn ngữ và diễn ngôn.', src: 'PDF2' },
+      { id: 'c9_11', topic: TOPICS[8], q: 'Một câu được làm đầy bằng từ vựng cụ thể, dùng trong ngữ cảnh cụ thể nhằm đích giao tiếp gọi là:', opts: ['Diễn ngôn', 'Hội thoại', 'Phát ngôn', 'Văn bản'], ans: 2, exp: 'Phát ngôn là sản phẩm sử dụng câu trong ngữ cảnh giao tiếp thực tế.', src: 'PDF2' },
+      { id: 'c9_12', topic: TOPICS[8], q: 'Việc người nói đưa sự vật, hiện tượng mình định nói tới vào diễn đạt bằng từ ngữ, bằng câu được gọi là:', opts: ['Hành vi chiếu vật', 'Quan hệ chiếu vật', 'Nghĩa chiếu vật', 'Hệ quy chiếu'], ans: 0, exp: 'Định nghĩa hành vi chiếu vật trong ngữ dụng học.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c9_13', topic: TOPICS[8], q: 'Chiếu vật là gì?', opts: ['Là một khái niệm vô cùng đơn giản', 'Là kiến thức lao động cơ bản', 'Phương tiện người nghe dùng để hiểu lời mình nói', 'Phương tiện người nói sử dụng để nhắc đến một sự vật, sự việc qua biểu thức ngôn ngữ giúp người nghe suy ra điều đang nói tới'], ans: 3, exp: 'Định nghĩa chuẩn về chiếu vật.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c9_14', topic: TOPICS[8], q: 'Xác định nghĩa chiếu vật là xác định:', opts: ['SỰ VẬT được nhắc tới và NGHĨA BIỂU VẬT của chúng', 'SỰ VẬT được nhắc tới và HỆ QUY CHIẾU của chúng', 'SỰ VẬT được nhắc tới và NGHĨA BIỂU NIỆM của chúng', 'SỰ VẬT được nhắc tới và QUAN HỆ với các sự vật khác'], ans: 1, exp: 'Nghĩa chiếu vật gắn liền với sự vật cụ thể trong một hệ quy chiếu xác định.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c9_15', topic: TOPICS[8], q: 'Các phương thức chiếu vật cơ bản bao gồm:', opts: ['Dùng tên riêng, dùng biểu thức tự sự và dùng chỉ xuất', 'Dùng danh từ thân tộc, dùng biểu thức miêu tả và dùng chỉ xuất', 'Dùng tên riêng, dùng biểu thức miêu tả và dùng chỉ xuất', 'Dùng danh từ thân tộc, dùng biểu thức tự sự và dùng chỉ xuất'], ans: 2, exp: '3 phương thức chiếu vật: tên riêng, biểu thức miêu tả, và chỉ xuất.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c9_16', topic: TOPICS[8], q: '"Hà Anh Tuấn" là phương thức chiếu vật nào?', opts: ['Dùng biểu thức miêu tả', 'Dùng chỉ xuất', 'Dùng tên riêng', 'Cả 3 đáp án trên đều sai'], ans: 2, exp: 'Gọi trực tiếp bằng tên riêng.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c9_17', topic: TOPICS[8], q: 'Biểu thức "cô gái mặc áo màu xanh" là:', opts: ['Biểu thức chỉ xuất không gian', 'Biểu thức chiếu vật tên riêng', 'Biểu thức miêu tả', 'Biểu thức chỉ xuất'], ans: 2, exp: 'Dùng đặc điểm miêu tả để người nghe nhận diện đối tượng.', src: 'PDF2' },
+      { id: 'c9_18', topic: TOPICS[8], q: 'Nhóm từ nào vừa dùng để xưng hô vừa miêu tả quan hệ?', opts: ['Ba, Bố, Cha, Tía, U, Bầm, Mẹ đẻ...', 'Anh họ, Ông Nội, Ông Ngoại, Ông Hàng Xóm', 'Anh, Chị, Em, Cha, Mẹ...', 'Tất cả các danh từ'], ans: 2, exp: 'Các danh từ thân tộc cơ bản vừa chỉ quan hệ vừa dùng xưng hô trực tiếp.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c9_19', topic: TOPICS[8], q: 'Trong câu "Trẻ em là chủ nhân tương lai của đất nước", từ "trẻ em" có ý nghĩa chiếu vật nào?', opts: ['Nghĩa chiếu vật cá thể', 'Nghĩa chiếu vật loại', 'Nghĩa chiếu vật một số cá thể', 'Nghĩa chiếu vật khách quan'], ans: 1, exp: 'Chỉ toàn thể một loại đối tượng (trẻ em nói chung).', src: 'Gộp PDF1+PDF2' },
+      { id: 'c9_20', topic: TOPICS[8], q: 'Xác định loại chiếu vật trong cụm "Những con cá trong bể nước":', opts: ['Chiếu vật cá thể', 'Chiếu vật một số cá thể', 'Chiếu vật loại', 'Chiếu vật tập hợp'], ans: 1, exp: 'Chỉ một nhóm các cá thể xác định trong phạm vi bể nước.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c9_21', topic: TOPICS[8], q: 'Dựa vào sự khác nhau của điểm mốc trong hệ quy chiếu, chỉ xuất không gian và thời gian được chia thành mấy loại?', opts: ['1', '2 (chủ quan và khách quan)', '3', '5'], ans: 1, exp: 'Chủ quan (lấy người nói/thời điểm nói làm mốc) và khách quan (lấy sự vật/mốc lịch làm mốc).', src: 'Gộp PDF1+PDF2' },
+      { id: 'c9_22', topic: TOPICS[8], q: 'Phát ngôn "Con lấy cho mẹ quyển sách kia!" sử dụng loại chỉ xuất nào?', opts: ['Chỉ xuất không gian chủ quan', 'Chỉ xuất không gian khách quan', 'Chỉ xuất thời gian chủ quan', 'Chỉ xuất thời gian khách quan'], ans: 0, exp: '"kia" lấy vị trí người nói làm mốc quy chiếu không gian.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c9_23', topic: TOPICS[8], q: 'Biểu thức "Sáu năm sau" trong "Họ tổ chức đám cưới năm 2015. Sáu năm sau, họ mới sinh con đầu lòng" là:', opts: ['Chỉ xuất không gian chủ quan', 'Chỉ xuất thời gian khách quan', 'Chỉ xuất thời gian chủ quan', 'Chỉ xuất không gian khách quan'], ans: 1, exp: 'Lấy mốc khách quan là năm 2015, không phụ thuộc thời điểm nói.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c9_24', topic: TOPICS[8], q: 'Theo học liệu bắt buộc, có mấy nhân tố chi phối việc sử dụng từ xưng hô?', opts: ['1', '2', '3', '4'], ans: 3, exp: '4 nhân tố: vai giao tiếp, quan hệ quyền uy, quan hệ thân cận, hoàn cảnh/nghi thức giao tiếp.', src: 'Gộp PDF1+PDF2' },
+
+      // --- CHỦ ĐỀ 10: HÀNH ĐỘNG NGÔN NGỮ (17 câu) ---
+      { id: 'c10_01', topic: TOPICS[9], q: 'Hành vi ngôn ngữ được J.L. Austin chia ra thành những loại lớn nào?', opts: ['Hành vi ở lời, hành vi tạo lời, hành vi mượn lời', 'Hành vi tạo lời, hành vi mượn lời, hành vi cho lời', 'Hành vi ở lời, hành vi mượn lời, hành vi cho lời', 'Hành vi cầu khiến, thông báo, biểu cảm'], ans: 0, exp: '3 loại: hành vi tạo lời (locutionary), ở lời (illocutionary), mượn lời (perlocutionary).', src: 'Gộp PDF1+PDF2' },
+      { id: 'c10_02', topic: TOPICS[9], q: 'Hành vi sử dụng ngữ âm, từ, các kiểu kết hợp từ thành câu để tạo ra phát ngôn về hình thức và nội dung là:', opts: ['Hành vi ngôn ngữ', 'Hành vi ở lời', 'Hành vi mượn lời', 'Hành vi tạo lời'], ans: 3, exp: 'Định nghĩa hành vi tạo lời.', src: 'PDF2' },
+      { id: 'c10_03', topic: TOPICS[9], q: 'Hành vi mà người nói thực hiện ngay khi nói năng (như hỏi, hứa, cảm ơn, tuyên bố...) là:', opts: ['Hành vi tạo lời', 'Hành vi mượn lời', 'Hành vi vật lý', 'Hành vi ở lời'], ans: 3, exp: 'Hành vi ở lời đạt được đích ngay trong lúc phát ngôn.', src: 'PDF2' },
+      { id: 'c10_04', topic: TOPICS[9], q: 'Trong câu nói "Tôi hứa với cô ngày mai tôi sẽ đến", người nói đã thực hiện hành động ngôn ngữ nào?', opts: ['Hành động tạo lời', 'Hành động mượn lời', 'Hành động ở lời', 'Cả ba hành động trên'], ans: 3, exp: 'Một phát ngôn thực tế luôn đồng thời thực hiện cả 3 phương diện: tạo lời, ở lời (hứa) và mượn lời (tạo niềm tin).', src: 'Gộp PDF1+PDF2' },
+      { id: 'c10_05', topic: TOPICS[9], q: 'Một phát ngôn ngữ vi có thể bao gồm:', opts: ['Chủ ngữ và thành phần mở rộng', 'Biểu thức ngữ vi và vị từ', 'Biểu thức ngữ vi và thành phần mở rộng', 'Thoại trường và ngữ huống'], ans: 2, exp: 'Phát ngôn ngữ vi tối thiểu chỉ có biểu thức ngữ vi; phát ngôn mở rộng gồm biểu thức ngữ vi + thành phần mở rộng.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c10_06', topic: TOPICS[9], q: 'Những biểu thức tuy vẫn có hiệu lực ở lời nhưng KHÔNG chứa động từ ngữ vi được gọi là:', opts: ['Biểu thức ngữ vi đa cấp', 'Biểu thức ngữ vi nguyên cấp (hàm ẩn)', 'Biểu thức ngữ vi tường minh', 'Biểu thức miêu tả'], ans: 1, exp: 'Không có động từ ngữ vi là nguyên cấp (hàm ẩn); có động từ ngữ vi là tường minh.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c10_07', topic: TOPICS[9], q: 'Phát ngôn "Mai tôi sẽ đến" chứa biểu thức ngữ vi và hành vi ngôn ngữ nào?', opts: ['Biểu thức ngữ vi nguyên cấp của hành vi hứa', 'Biểu thức ngữ vi tường minh của hành vi hứa', 'Biểu thức ngữ vi nguyên cấp của hành vi bày tỏ', 'Biểu thức ngữ vi nguyên cấp của hành vi cầu khiến'], ans: 0, exp: 'Không có động từ "hứa" nhưng vẫn thực hiện hành vi hứa -> nguyên cấp.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c10_08', topic: TOPICS[9], q: 'Động từ ngữ vi chỉ được dùng trong chức năng ngữ vi khi thỏa mãn các điều kiện:', opts: ['Ngôi thứ nhất, thời hiện tại, thể khẳng định (chủ động)', 'Ngôi thứ hai, thời tương lai, thể bị động', 'Ngôi thứ nhất, thời quá khứ, số nhiều', 'Ngôi thứ hai, thời quá khứ và thể phủ định'], ans: 0, exp: 'Quy tắc kinh điển của Austin cho động từ ngữ vi tường minh.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c10_09', topic: TOPICS[9], q: 'Jenny Thomas đã phân chia động từ ngữ vi thành mấy nhóm?', opts: ['6', '5', '4', '3'], ans: 2, exp: '4 nhóm: siêu ngôn ngữ, nghi thức, cộng tác, tập thể.', src: 'PDF1' },
+      { id: 'c10_10', topic: TOPICS[9], q: 'Những động từ "tuyên án, tuyên dương, xóa án" là những động từ ngữ vi nào?', opts: ['Động từ ngữ vi siêu ngôn ngữ', 'Động từ ngữ vi nghi thức', 'Động từ ngữ vi cộng tác', 'Động từ ngữ vi tập thể'], ans: 1, exp: 'Gắn với nghi thức, thẩm quyền xã hội nhất định.', src: 'PDF1' },
+      { id: 'c10_11', topic: TOPICS[9], q: 'Những động từ ngữ vi như "thách, cược" được gọi là:', opts: ['Động từ ngữ vi nghi thức', 'Động từ ngữ vi cộng tác', 'Động từ ngữ vi tập thể', 'Động từ ngữ vi siêu ngôn ngữ'], ans: 1, exp: 'Cần sự hưởng ứng/cộng tác của người nghe mới thành công.', src: 'PDF2' },
+      { id: 'c10_12', topic: TOPICS[9], q: 'Theo Searle, có bao nhiêu IFIDs (phương tiện chỉ dẫn hiệu lực ở lời)?', opts: ['3', '4', '5', '6'], ans: 2, exp: '5 phương tiện chỉ dẫn hiệu lực ở lời (IFIDs).', src: 'PDF2' },
+      { id: 'c10_13', topic: TOPICS[9], q: 'Các điều kiện sử dụng hành động ở lời theo Searle gồm:', opts: ['Nội dung mệnh đề, chân thành và căn bản', 'Nội dung mệnh đề, chân thành, hành động và chuẩn bị', 'Chân thành, chuẩn bị, căn bản và hành động', 'Điều kiện nội dung mệnh đề, điều kiện chuẩn bị, điều kiện chân thành và điều kiện căn bản'], ans: 3, exp: '4 điều kiện thỏa mãn hành vi ở lời của Searle.', src: 'PDF2' },
+      { id: 'c10_14', topic: TOPICS[9], q: '5 nhóm (phạm trù) hành động ở lời lớn theo phân chia của Searle là:', opts: ['Xác tín, Điều khiển, Cam kết, Biểu cảm và Tuyên bố', 'Xác tín, Điều khiển, Cam kết, Biểu cảm và Yêu cầu', 'Xác tín, Điều khiển, Cam kết, Biểu cảm và Ra lệnh', 'Xác tín, Điều khiển, Cam kết, Biểu cảm và Mời mọc'], ans: 0, exp: '5 phạm trù kinh điển của Searle.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c10_15', topic: TOPICS[9], q: '"Đích ở lời là đặt người nghe vào trách nhiệm thực hiện hành động tương lai, hướng khớp ghép lời - hiện thực" thuộc nhóm nào?', opts: ['Tuyên bố', 'Điều khiển', 'Cam kết', 'Tái hiện'], ans: 1, exp: 'Phạm trù Điều khiển (Directives) nhằm khiến người nghe làm một việc gì đó.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c10_16', topic: TOPICS[9], q: 'Phát ngôn "Con không làm vỡ cái cốc thì ai làm?" là:', opts: ['Hành động khẳng định trực tiếp', 'Hành động hỏi', 'Hành động phê bình', 'Hành động khẳng định gián tiếp'], ans: 3, exp: 'Dùng hình thức câu hỏi để thực hiện hành vi khẳng định gián tiếp ("Chính con làm vỡ").', src: 'Gộp PDF1+PDF2' },
+      { id: 'c10_17', topic: TOPICS[9], q: 'Phát ngôn "Mày có rửa bát không thì bảo?" ứng với hành vi nào?', opts: ['Hành vi hỏi', 'Hành vi đe dọa', 'Hành vi ra lệnh', 'Hành vi ra lệnh và hành vi đe dọa'], ans: 3, exp: 'Vừa mang lực ra lệnh (bắt rửa bát) vừa hàm ý đe dọa nếu không làm.', src: 'Gộp PDF1+PDF2' },
+
+      // --- CHỦ ĐỀ 11: LÝ THUYẾT HỘI THOẠI, QUY TẮC GRICE & LẬP LUẬN (20 câu) ---
+      { id: 'c11_01', topic: TOPICS[10], q: 'Hội thoại bao gồm các vận động nào?', opts: ['Trao lời, trao đáp và tương tác', 'Trao lời, tương tác và chỉ xuất', 'Trao lời, trao đáp và chiếu vật', 'Trao lời và trao đáp'], ans: 0, exp: '3 vận động cơ bản của hội thoại: trao lời, trao đáp và tương tác.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c11_02', topic: TOPICS[10], q: 'Sự tương tác của ngôn ngữ trong hội thoại có mấy dạng?', opts: ['2: Bằng lời và không bằng lời', '3: Bằng lời, không bằng lời, vừa bằng lời vừa không bằng lời', '1: Bằng lời', '1: Vừa bằng lời vừa không bằng lời'], ans: 1, exp: 'Gồm 3 dạng tương tác.', src: 'PDF1' },
+      { id: 'c11_03', topic: TOPICS[10], q: '"Những cử chỉ vồn vã, việc lấy cho người bạn đến thăm cốc nước" thuộc cặp trao đáp nào?', opts: ['Cặp chào (đáp lại)', 'Cặp cầu khiến', 'Cặp trao đáp củng cố', 'Cặp trao đáp sửa chữa'], ans: 2, exp: 'Củng cố quan hệ tốt đẹp giữa các nhân vật hội thoại.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c11_04', topic: TOPICS[10], q: 'Vị trí chuyển tiếp quan yếu trong hội thoại viết tắt là gì?', opts: ['TPR', 'RTP', 'PTR', 'TRP'], ans: 3, exp: 'TRP = Transition Relevance Place.', src: 'PDF1' },
+      { id: 'c11_05', topic: TOPICS[10], q: 'Các đơn vị của cấu trúc hội thoại (từ lớn đến nhỏ) là:', opts: ['Cuộc thoại, đoạn thoại, cặp thoại, tham thoại hồi đáp và hành động ngôn ngữ', 'Cuộc thoại, đoạn thoại, cặp thoại, tham thoại dẫn nhập và hành động ngôn ngữ', 'Cuộc thoại, đoạn thoại, cặp thoại, tham thoại và hành động ngôn ngữ', 'Cuộc thoại, đoạn thoại, cặp thoại và hành động ngôn ngữ'], ans: 2, exp: '5 cấp độ tôn ti trong cấu trúc hội thoại.', src: 'PDF2' },
+      { id: 'c11_06', topic: TOPICS[10], q: 'Những đơn vị hội thoại có tính lưỡng thoại (dialogal) là:', opts: ['Cuộc thoại, đoạn thoại và cặp thoại', 'Cuộc thoại, đoạn thoại và tham thoại', 'Đoạn thoại, cặp thoại và hành động ngôn ngữ', 'Cuộc thoại, đoạn thoại và hành động ngôn ngữ'], ans: 0, exp: 'Cần có sự tham gia trao đáp của ít nhất 2 người nói.', src: 'Gộp PDF1+PDF2' },
+      { id: 'c11_07', topic: TOPICS[10], q: 'Đơn vị nào sau đây là đơn vị lưỡng thoại tối thiểu?', opts: ['Cặp thoại (cặp trao đáp)', 'Tham thoại', 'Cuộc thoại', 'Hành vi ngôn ngữ'], ans: 0, exp: 'Cặp thoại là đơn vị nhỏ nhất có sự tương tác qua lại giữa hai lượt lời.', src: 'PDF1' },
+      { id: 'c11_08', topic: TOPICS[10], q: 'Những đơn vị hội thoại có tính đơn thoại (monologal) là:', opts: ['Đoạn thoại và tham thoại', 'Cặp thoại và hành động ngôn ngữ', 'Cuộc thoại và hành động ngôn ngữ', 'Tham thoại và hành động ngôn ngữ'], ans: 3, exp: 'Do một người nói tạo ra.', src: 'PDF2' },
+      { id: 'c11_09', topic: TOPICS[10], q: 'Trong đoạn thoại: Sp1(1): Tối nay đi xem phim nhé. Sp2(2): Phim nước ngoài hay VN? Sp1(3): Phim VN. Sp2(4): Ừ. Cặp thoại chủ hướng là:', opts: ['Sp2(2) và Sp1(3)', 'Sp1(1) và Sp2(4)', 'Sp1(3) và Sp2(4)', 'Sp1(1) và Sp2(2)'], ans: 1, exp: 'Sp1(1)-Sp2(4) là cặp chủ hướng (mời - nhận lời); Sp2(2)-Sp1(3) là cặp xen.', src: 'PDF2' },
+      { id: 'c11_10', topic: TOPICS[10], q: '"Hãy làm cho phần đóng góp của anh có lượng tin đúng như đòi hỏi" là nội dung của phương châm nào?', opts: ['Phương châm về lượng', 'Phương châm về chất', 'Phương châm quan hệ', 'Phương châm cách thức'], ans: 0, exp: 'Phương châm về lượng yêu cầu không thiếu cũng không thừa thông tin.', src: 'PDF2' },
+      { id: 'c11_11', topic: TOPICS[10], q: 'Thành ngữ "Ăn ốc nói mò" chỉ ra sự vi phạm phương châm hội thoại nào?', opts: ['Phương châm về lượng', 'Phương châm quan hệ', 'Phương châm về chất', 'Phương châm cách thức'], ans: 2, exp: 'Nói điều không có căn cứ, bằng chứng -> vi phạm phương châm về chất.', src: 'PDF2' },
+      { id: 'c11_12', topic: TOPICS[10], q: 'Thành ngữ "Ông nói gà bà nói vịt" liên quan đến phương châm hội thoại nào?', opts: ['Phương châm về chất', 'Phương châm cách thức', 'Phương châm về lượng', 'Phương châm quan hệ'], ans: 3, exp: 'Nói không ăn nhập, không liên quan đến đề tài -> vi phạm phương châm quan hệ.', src: 'PDF2' },
+      { id: 'c11_13', topic: TOPICS[10], q: 'Các biểu thức rào đón "nghe đâu, nghe đồn, có lẽ, hình như, tôi cho rằng..." liên quan đến phương châm nào?', opts: ['Phương châm quan hệ', 'Phương châm về lượng', 'Phương châm cách thức', 'Phương châm về chất'], ans: 3, exp: 'Rào đón khi người nói chưa chắc chắn 100% về tính chân thực của thông tin.', src: 'PDF2' },
+      { id: 'c11_14', topic: TOPICS[10], q: 'Các biểu thức rào đón "Nói hơi dài dòng, nói hơi lộn xộn..." liên quan đến phương châm nào?', opts: ['Phương châm cách thức', 'Phương châm quan hệ', 'Phương châm về lượng', 'Phương châm về chất'], ans: 0, exp: 'Phương châm cách thức yêu cầu nói ngắn gọn, rành mạch, tránh mơ hồ.', src: 'PDF2' },
+      { id: 'c11_15', topic: TOPICS[10], q: '... là đưa ra những lý lẽ (luận cứ) nhằm dẫn đến một kết luận nào đấy:', opts: ['Miêu tả', 'Luận cứ', 'Lẽ thường', 'Lập luận'], ans: 3, exp: 'Định nghĩa lập luận trong ngữ dụng học.', src: 'PDF2' },
+      { id: 'c11_16', topic: TOPICS[10], q: 'Những chân lý thông thường có tính kinh nghiệm, mang đặc thù văn hóa/dân tộc giúp xây dựng lập luận gọi là:', opts: ['Miêu tả', 'Luận cứ', 'Lẽ thường', 'Lập luận'], ans: 2, exp: 'Lẽ thường (topoi) là cầu nối ngầm giữa luận cứ và kết luận.', src: 'PDF2' },
+      { id: 'c11_17', topic: TOPICS[10], q: 'Trong lập luận "Chiếc xe này rẻ, mới chạy được có 9000km, mua đi.", hai luận cứ p và q có quan hệ thế nào?', opts: ['Nghịch hướng', 'Không có quan hệ', 'Đồng hướng', 'Vừa đồng hướng vừa nghịch hướng'], ans: 2, exp: 'Cả hai luận cứ đều ủng hộ kết luận "mua đi" -> đồng hướng.', src: 'PDF2' },
+      { id: 'c11_18', topic: TOPICS[10], q: 'Trong lập luận "Nhà hàng đó gần nhưng món ăn không ngon, đừng ăn ở đó.", p và q có quan hệ thế nào?', opts: ['Nghịch hướng', 'Không có quan hệ', 'Đồng hướng', 'Vừa đồng hướng vừa nghịch hướng'], ans: 0, exp: '"gần" hướng tới nên ăn, "không ngon" hướng tới không nên ăn -> nghịch hướng.', src: 'PDF2' },
+      { id: 'c11_19', topic: TOPICS[10], q: 'Trong phát ngôn "Bây giờ mới 8h thôi.", yếu tố "mới... thôi" là:', opts: ['Tác tử lập luận', 'Kết tử lập luận', 'Kết tử lập luận 2 vị trí', 'Kết tử lập luận 1 vị trí'], ans: 0, exp: 'Tác tử lập luận thay đổi tiềm năng lập luận của một phát ngôn đơn.', src: 'PDF2' },
+      { id: 'c11_20', topic: TOPICS[10], q: 'Sp1: "Cậu cho tớ mượn xe một lúc được không?" Sp2: "Tớ cũng phải đi bây giờ." Luận cứ và kết luận ở dạng nào?', opts: ['Kết luận hàm ẩn, luận cứ hàm ẩn', 'Kết luận tường minh, luận cứ hàm ẩn', 'Kết luận hàm ẩn, luận cứ tường minh', 'Không có kết luận'], ans: 2, exp: 'Luận cứ tường minh ("tớ cũng phải đi"), kết luận hàm ẩn ("không cho mượn được").', src: 'PDF2' }
+    ];
+
+    // =========================================================================
+    // 4. CHUẨN HÓA TIẾNG VIỆT (PHỤC VỤ TÌM KIẾM)
+    // =========================================================================
+    function normalizeVN(str) {
+      return (str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .replace(/["“”'‘’.,?!:;()\-–—…/\\]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    // =========================================================================
+    // 5. TRẠNG THÁI & LƯU TRỮ
+    // =========================================================================
+    const STORAGE_KEY = 'nmvn_study_state_v3';
+    const defaultState = {
+      mode: 'study',
+      studyTopic: 'ALL',
+      studyOnlyReview: false,
+      studyIndex: 0,
+      studyAnswers: {},
+      reviewIds: [],
+      examHistory: [],
+      bankShowAnswers: true
+    };
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (!saved) return { ...defaultState };
+        return { ...defaultState, ...saved };
+      } catch {
+        return { ...defaultState };
+      }
+    }
+
+    let state = loadState();
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    let examSession = null;
+    let examTimerInterval = null;
+
+    function showNotice(msg) {
+      const el = document.getElementById('statusNotice');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showNotice._t);
+      showNotice._t = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function populateTopicSelects() {
+      const html = `<option value="ALL">Tất cả chủ đề</option>` +
+        TOPICS.map(t => `<option value="${t}">${t}</option>`).join('');
+      document.getElementById('studyTopicSelect').innerHTML = html;
+      document.getElementById('examTopicSelect').innerHTML = html;
+      document.getElementById('bankTopicSelect').innerHTML = html;
+
+      document.getElementById('studyTopicSelect').value = state.studyTopic;
+      document.getElementById('studyOnlyReview').checked = !!state.studyOnlyReview;
+      document.getElementById('bankShowAnswersCheck').checked = !!state.bankShowAnswers;
+    }
+
+    // =========================================================================
+    // 6. CHẾ ĐỘ 1: HỌC TẬP
+    // =========================================================================
+    function getStudyPool() {
+      const revSet = new Set(state.reviewIds);
+      let list = QUESTIONS.filter(q => state.studyTopic === 'ALL' || q.topic === state.studyTopic);
+      if (state.studyOnlyReview) {
+        list = list.filter(q => revSet.has(q.id));
+      }
+      return list;
+    }
+
+    function renderStudy() {
+      const pool = getStudyPool();
+      const container = document.getElementById('studyCardContainer');
+
+      if (!pool.length) {
+        container.innerHTML = `<div class="box">Không có câu hỏi nào.</div>`;
+        return;
+      }
+
+      if (state.studyIndex >= pool.length) state.studyIndex = 0;
+      const q = pool[state.studyIndex];
+      const chosen = state.studyAnswers[q.id];
+      const hasAnswered = chosen !== undefined;
+      const isReview = state.reviewIds.includes(q.id);
+      const letters = ['A', 'B', 'C', 'D'];
+
+      let fbHtml = '';
+      if (hasAnswered) {
+        const ok = chosen === q.ans;
+        fbHtml = `
+          <div class="feedback ${ok ? 'ok' : 'err'}">
+            <strong>${ok ? 'Đúng!' : 'Sai.'}</strong>
+            ${ok ? `Đáp án đúng: ${letters[q.ans]}.` : `Đáp án đúng: ${letters[q.ans]}.`}
+            ${q.exp ? `<div class="mt-8"><em>Giải thích:</em> ${q.exp}</div>` : ''}
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <fieldset>
+          <legend>Câu ${state.studyIndex + 1} / ${pool.length}</legend>
+          <div class="row-between mb-8">
+            <span class="muted">${q.topic}</span>
+            <button type="button" id="btnToggleReview">
+              ${isReview ? '★ Bỏ đánh dấu "Cần ôn lại"' : '☆ Cần ôn lại'}
+            </button>
+          </div>
+          <p><strong>${q.q}</strong></p>
+          <div>
+            ${q.opts.map((opt, idx) => {
+              let cls = '';
+              if (hasAnswered) {
+                if (idx === q.ans) cls = 'option-ok';
+                else if (idx === chosen) cls = 'option-err';
+              }
+              return `
+                <label class="option-label ${cls}">
+                  <input type="radio" name="study_radio" value="${idx}" ${chosen === idx ? 'checked' : ''} />
+                  <strong>${letters[idx]}.</strong> ${opt}
+                </label>
+              `;
+            }).join('')}
+          </div>
+          ${fbHtml}
+          <hr />
+          <div class="row-between">
+            <button type="button" id="btnPrevStudy" ${state.studyIndex === 0 ? 'disabled' : ''}>← Câu trước</button>
+            <button type="button" id="btnNextStudy" class="btn-primary" ${state.studyIndex >= pool.length - 1 ? 'disabled' : ''}>Câu tiếp →</button>
+          </div>
+        </fieldset>
+      `;
+
+      container.querySelectorAll('input[name="study_radio"]').forEach(r => {
+        r.addEventListener('change', () => {
+          state.studyAnswers[q.id] = Number(r.value);
+          saveState();
+          renderStudy();
+        });
+      });
+
+      document.getElementById('btnToggleReview').addEventListener('click', () => {
+        if (state.reviewIds.includes(q.id)) {
+          state.reviewIds = state.reviewIds.filter(id => id !== q.id);
+          showNotice('Đã bỏ đánh dấu "Cần ôn lại".');
+        } else {
+          state.reviewIds.push(q.id);
+          showNotice('Đã đánh dấu "Cần ôn lại".');
+        }
+        saveState();
+        renderStudy();
+      });
+
+      document.getElementById('btnPrevStudy')?.addEventListener('click', () => {
+        state.studyIndex = Math.max(0, state.studyIndex - 1);
+        saveState();
+        renderStudy();
+      });
+      document.getElementById('btnNextStudy')?.addEventListener('click', () => {
+        state.studyIndex = Math.min(pool.length - 1, state.studyIndex + 1);
+        saveState();
+        renderStudy();
+      });
+    }
+
+    // =========================================================================
+    // 7. CHẾ ĐỘ 2: THI THỬ
+    // =========================================================================
+    function renderExamHistory() {
+      const section = document.getElementById('examHistorySection');
+      const el = document.getElementById('examHistoryContainer');
+      if (!state.examHistory.length) {
+        section.classList.add('hidden');
+        return;
+      }
+      section.classList.remove('hidden');
+      el.innerHTML = `
+        <table>
+          <thead><tr><th>Thời gian</th><th>Điểm</th><th>Số câu đúng</th></tr></thead>
+          <tbody>
+            ${state.examHistory.map(h => `
+              <tr>
+                <td>${h.date}</td>
+                <td><strong>${h.score10} / 10</strong></td>
+                <td>${h.correct} / ${h.total}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function startExam() {
+      const topic = document.getElementById('examTopicSelect').value;
+      const countVal = document.getElementById('examCountSelect').value;
+      const customMin = parseInt(document.getElementById('examMinutesInput').value, 10);
+      const doShuffleQ = document.getElementById('examShuffleQ').checked;
+      const doShuffleOpts = document.getElementById('examShuffleOpts').checked;
+
+      let pool = QUESTIONS.filter(q => topic === 'ALL' || q.topic === topic);
+      if (!pool.length) { showNotice('Không có câu hỏi phù hợp.'); return; }
+
+      if (doShuffleQ) pool = shuffle(pool);
+      const limit = countVal === 'all' ? pool.length : Math.min(Number(countVal), pool.length);
+
+      const selected = pool.slice(0, limit).map(q => {
+        const mapped = q.opts.map((text, idx) => ({ text, isCorrect: idx === q.ans }));
+        const finalOpts = doShuffleOpts ? shuffle(mapped) : mapped;
+        return {
+          ...q,
+          shuffledOpts: finalOpts.map(o => o.text),
+          shuffledAns: finalOpts.findIndex(o => o.isCorrect)
+        };
+      });
+
+      const totalSec = (!isNaN(customMin) && customMin > 0) ? customMin * 60 : limit * 45;
+
+      examSession = {
+        questions: selected,
+        answers: {},
+        flags: {},
+        currentIdx: 0,
+        remainingSec: totalSec
+      };
+
+      document.getElementById('examSetup').classList.add('hidden');
+      document.getElementById('examResult').classList.add('hidden');
+      document.getElementById('examRunner').classList.remove('hidden');
+      document.getElementById('submitExamConfirmBox').classList.add('hidden');
+
+      clearInterval(examTimerInterval);
+      updateTimerUI();
+      examTimerInterval = setInterval(() => {
+        examSession.remainingSec--;
+        updateTimerUI();
+        if (examSession.remainingSec <= 0) {
+          clearInterval(examTimerInterval);
+          submitExam(true);
+        }
+      }, 1000);
+
+      renderExamRunner();
+    }
+
+    function updateTimerUI() {
+      const s = Math.max(0, examSession.remainingSec);
+      const m = String(Math.floor(s / 60)).padStart(2, '0');
+      const sec = String(s % 60).padStart(2, '0');
+      document.getElementById('examTimer').textContent = `${m}:${sec}`;
+    }
+
+    function renderExamRunner() {
+      const { questions, answers, flags, currentIdx } = examSession;
+      const q = questions[currentIdx];
+      const chosen = answers[q.id];
+      const isFlagged = !!flags[q.id];
+      const letters = ['A', 'B', 'C', 'D'];
+
+      document.getElementById('examProgressText').textContent = `Câu ${currentIdx + 1} / ${questions.length}`;
+
+      document.getElementById('examQuestionCard').innerHTML = `
+        <fieldset>
+          <legend>Câu ${currentIdx + 1}</legend>
+          <div class="row-between mb-8">
+            <span class="muted">${q.topic}</span>
+            <button type="button" id="btnToggleFlag">${isFlagged ? '⚑ Bỏ đánh dấu xem lại' : '⚐ Đánh dấu xem lại'}</button>
+          </div>
+          <p><strong>${q.q}</strong></p>
+          <div>
+            ${q.shuffledOpts.map((opt, idx) => `
+              <label class="option-label">
+                <input type="radio" name="exam_radio" value="${idx}" ${chosen === idx ? 'checked' : ''} />
+                <strong>${letters[idx]}.</strong> ${opt}
+              </label>
+            `).join('')}
+          </div>
+          <hr />
+          <div class="row-between">
+            <button type="button" id="btnExamPrev" ${currentIdx === 0 ? 'disabled' : ''}>← Câu trước</button>
+            <button type="button" id="btnExamNext" class="btn-primary" ${currentIdx >= questions.length - 1 ? 'disabled' : ''}>Câu tiếp →</button>
+          </div>
+        </fieldset>
+      `;
+
+      document.querySelectorAll('input[name="exam_radio"]').forEach(r => {
+        r.addEventListener('change', () => {
+          answers[q.id] = Number(r.value);
+          renderExamNav();
+        });
+      });
+      document.getElementById('btnToggleFlag').addEventListener('click', () => {
+        flags[q.id] = !flags[q.id];
+        renderExamRunner();
+      });
+      document.getElementById('btnExamPrev')?.addEventListener('click', () => {
+        examSession.currentIdx = Math.max(0, currentIdx - 1);
+        renderExamRunner();
+      });
+      document.getElementById('btnExamNext')?.addEventListener('click', () => {
+        examSession.currentIdx = Math.min(questions.length - 1, currentIdx + 1);
+        renderExamRunner();
+      });
+
+      renderExamNav();
+    }
+
+    function renderExamNav() {
+      const { questions, answers, flags, currentIdx } = examSession;
+      const nav = document.getElementById('examNavGrid');
+      nav.innerHTML = questions.map((item, i) => {
+        const cls = ['nav-item'];
+        if (answers[item.id] !== undefined) cls.push('answered');
+        if (flags[item.id]) cls.push('flagged');
+        if (i === currentIdx) cls.push('current');
+        return `<button type="button" data-idx="${i}" class="${cls.join(' ')}">${i + 1}</button>`;
+      }).join('');
+
+      nav.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          examSession.currentIdx = Number(btn.dataset.idx);
+          renderExamRunner();
+        });
+      });
+    }
+
+    function submitExam(auto = false) {
+      clearInterval(examTimerInterval);
+      const { questions, answers } = examSession;
+      const letters = ['A', 'B', 'C', 'D'];
+      let correct = 0;
+      const wrongList = [];
+
+      questions.forEach((q, idx) => {
+        const userAns = answers[q.id];
+        if (userAns === q.shuffledAns) correct++;
+        else wrongList.push({ num: idx + 1, q, userAns });
+      });
+
+      const score10 = Number(((correct / questions.length) * 10).toFixed(2));
+      state.examHistory.unshift({
+        date: new Date().toLocaleString('vi-VN', { hour12: false }),
+        correct,
+        total: questions.length,
+        score10
+      });
+      state.examHistory = state.examHistory.slice(0, 20);
+      saveState();
+
+      document.getElementById('examRunner').classList.add('hidden');
+      const resEl = document.getElementById('examResult');
+      resEl.classList.remove('hidden');
+
+      let showMode = 'all';
+      function drawResult() {
+        const rows = showMode === 'all'
+          ? questions.map((q, idx) => ({ num: idx + 1, q, userAns: answers[q.id] }))
+          : wrongList;
+
+        resEl.innerHTML = `
+          <div class="box">
+            <h2 style="margin:0 0 6px 0;">${auto ? 'Hết giờ — Đã nộp bài' : 'Kết quả bài thi'}</h2>
+            <p style="margin:0 0 10px 0;">
+              Điểm: <strong>${score10} / 10</strong> |
+              Số câu đúng: <strong>${correct} / ${questions.length}</strong>
+            </p>
+            <div class="row">
+              <button type="button" id="btnNewExam" class="btn-primary">Làm đề mới</button>
+              <select id="resultFilterSelect">
+                <option value="all" ${showMode === 'all' ? 'selected' : ''}>Tất cả câu</option>
+                <option value="wrong" ${showMode === 'wrong' ? 'selected' : ''}>Chỉ câu sai</option>
+              </select>
+            </div>
+          </div>
+
+          <fieldset>
+            <legend>Xem lại bài làm</legend>
+            ${rows.length ? `
+              <table>
+                <thead><tr><th style="width:48px;">Câu</th><th>Nội dung &amp; Giải thích</th><th style="width:110px;">Đã chọn</th><th style="width:190px;">Đáp án đúng</th></tr></thead>
+                <tbody>
+                  ${rows.map(r => {
+                    const isOk = r.userAns === r.q.shuffledAns;
+                    return `
+                      <tr>
+                        <td><strong>${r.num}</strong></td>
+                        <td>
+                          <div><strong>${r.q.q}</strong></div>
+                          ${r.q.exp ? `<div class="muted"><em>Giải thích:</em> ${r.q.exp}</div>` : ''}
+                        </td>
+                        <td><span class="badge ${isOk ? 'badge-ok' : 'badge-err'}">${r.userAns !== undefined ? letters[r.userAns] : 'Chưa chọn'}</span></td>
+                        <td><span class="text-ok">${letters[r.q.shuffledAns]}.</span> ${r.q.shuffledOpts[r.q.shuffledAns]}</td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            ` : '<p class="text-ok">Không có câu sai.</p>'}
+          </fieldset>
+        `;
+
+        document.getElementById('resultFilterSelect').addEventListener('change', e => {
+          showMode = e.target.value;
+          drawResult();
+        });
+        document.getElementById('btnNewExam').addEventListener('click', () => {
+          resEl.classList.add('hidden');
+          document.getElementById('examSetup').classList.remove('hidden');
+          renderExamHistory();
+        });
+      }
+
+      drawResult();
+    }
+
+    // =========================================================================
+    // 8. CHẾ ĐỘ 3: NGÂN HÀNG
+    // =========================================================================
+    function renderBank() {
+      const kw = normalizeVN(document.getElementById('bankSearchInput').value || '');
+      const topic = document.getElementById('bankTopicSelect').value;
+      const showAns = !!state.bankShowAnswers;
+      const letters = ['A', 'B', 'C', 'D'];
+
+      const list = QUESTIONS.filter(q => {
+        if (topic !== 'ALL' && q.topic !== topic) return false;
+        if (!kw) return true;
+        const hay = normalizeVN(`${q.q} ${q.opts.join(' ')} ${q.exp || ''} ${q.topic}`);
+        return hay.includes(kw);
+      });
+
+      const el = document.getElementById('bankListContainer');
+      if (!list.length) {
+        el.innerHTML = '<div class="box">Không tìm thấy câu hỏi nào.</div>';
+        return;
+      }
+
+      el.innerHTML = list.map((q, idx) => {
+        const isReview = state.reviewIds.includes(q.id);
+        return `
+          <fieldset>
+            <legend>Câu ${idx + 1}</legend>
+            <div class="row-between mb-8">
+              <div>${topic === 'ALL' ? `<span class="muted">${q.topic}</span>` : ''}</div>
+              <button type="button" class="btn-bank-review" data-id="${q.id}">
+                ${isReview ? '★ Bỏ đánh dấu "Cần ôn lại"' : '☆ Cần ôn lại'}
+              </button>
+            </div>
+            <p style="margin:0 0 8px 0;"><strong>${q.q}</strong></p>
+            <div>
+              ${q.opts.map((o, i) => `
+                <div class="${showAns && i === q.ans ? 'text-ok' : ''}">
+                  <strong>${letters[i]}.</strong> ${o}
+                </div>
+              `).join('')}
+            </div>
+            ${showAns && q.exp ? `<div class="muted mt-8"><em>Giải thích:</em> ${q.exp}</div>` : ''}
+          </fieldset>
+        `;
+      }).join('');
+
+      el.querySelectorAll('.btn-bank-review').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.id;
+          if (state.reviewIds.includes(id)) {
+            state.reviewIds = state.reviewIds.filter(x => x !== id);
+            showNotice('Đã bỏ đánh dấu "Cần ôn lại".');
+          } else {
+            state.reviewIds.push(id);
+            showNotice('Đã đánh dấu "Cần ôn lại".');
+          }
+          saveState();
+          renderBank();
+        });
+      });
+    }
+
+    // =========================================================================
+    // 9. ĐIỀU HƯỚNG & SỰ KIỆN
+    // =========================================================================
+    function setMode(mode) {
+      state.mode = mode;
+      saveState();
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active-tab', b.dataset.mode === mode));
+      document.getElementById('view-study').classList.toggle('hidden', mode !== 'study');
+      document.getElementById('view-exam').classList.toggle('hidden', mode !== 'exam');
+      document.getElementById('view-bank').classList.toggle('hidden', mode !== 'bank');
+
+      if (mode === 'study') renderStudy();
+      if (mode === 'exam') renderExamHistory();
+      if (mode === 'bank') renderBank();
+    }
+
+    document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+    document.getElementById('studyTopicSelect').addEventListener('change', e => {
+      state.studyTopic = e.target.value; state.studyIndex = 0; saveState(); renderStudy();
+    });
+    document.getElementById('studyOnlyReview').addEventListener('change', e => {
+      state.studyOnlyReview = e.target.checked; state.studyIndex = 0; saveState(); renderStudy();
+    });
+
+    function bindInlineConfirm(askId, boxId, yesId, noId, onYes) {
+      const ask = document.getElementById(askId);
+      const box = document.getElementById(boxId);
+      ask.addEventListener('click', () => box.classList.remove('hidden'));
+      document.getElementById(noId).addEventListener('click', () => box.classList.add('hidden'));
+      document.getElementById(yesId).addEventListener('click', () => {
+        box.classList.add('hidden');
+        onYes();
+      });
+    }
+
+    bindInlineConfirm('btnClearHistoryAsk', 'clearHistoryConfirmBox', 'btnClearHistoryYes', 'btnClearHistoryNo', () => {
+      state.examHistory = []; saveState(); renderExamHistory(); showNotice('Đã xóa lịch sử.');
+    });
+    bindInlineConfirm('btnSubmitExamAsk', 'submitExamConfirmBox', 'btnSubmitExamYes', 'btnSubmitExamNo', () => {
+      submitExam(false);
+    });
+
+    document.getElementById('btnStartExam').addEventListener('click', startExam);
+    document.getElementById('bankSearchInput').addEventListener('input', renderBank);
+    document.getElementById('bankTopicSelect').addEventListener('change', renderBank);
+    document.getElementById('bankShowAnswersCheck').addEventListener('change', e => {
+      state.bankShowAnswers = e.target.checked; saveState(); renderBank();
+    });
+
+    document.addEventListener('keydown', e => {
+      if (state.mode !== 'study') return;
+      if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+      const pool = getStudyPool();
+      if (!pool.length) return;
+      const q = pool[state.studyIndex];
+      if (e.key === 'ArrowRight') {
+        state.studyIndex = Math.min(pool.length - 1, state.studyIndex + 1);
+        saveState(); renderStudy();
+      } else if (e.key === 'ArrowLeft') {
+        state.studyIndex = Math.max(0, state.studyIndex - 1);
+        saveState(); renderStudy();
+      } else if (['1', '2', '3', '4'].includes(e.key)) {
+        const idx = Number(e.key) - 1;
+        if (q.opts[idx] !== undefined) {
+          state.studyAnswers[q.id] = idx;
+          saveState(); renderStudy();
+        }
+      }
+    });
+
+    // Khởi chạy
+    populateTopicSelects();
+    setMode(state.mode || 'study');
+  </script>
+</body>
+</html>
